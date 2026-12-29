@@ -35,6 +35,10 @@ A verified route from the [desktop and mobile integration test](https://github.c
 <br><img src="docs/mobile.webp" width="390" alt="Wayloom running on a mobile viewport with map and walking itinerary">
 </details>
 
+## Lightweight static edition
+
+The browser-local edition downloads compact city data only when selected, and uses an OSM pedestrian graph inside a worker. Initial coverage: central Saratov, central Moscow and Andorra. See [GitHub Pages edition](docs/pages.md) for precise limitations and data provenance. The native Valhalla self-hosted mode remains unchanged.
+
 ## The experience
 
 - Map-first, mobile-friendly planner with English and Russian interfaces.

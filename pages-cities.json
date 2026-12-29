@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "cities": [
+    {
+      "id": "saratov",
+      "name": "Saratov centre",
+      "name_ru": "Саратов, центр",
+      "center": [
+        51.530018,
+        46.034683
+      ],
+      "bounds": [
+        45.99,
+        51.485,
+        46.105,
+        51.58
+      ],
+      "source": "https://slice.openstreetmap.us/",
+      "built_at": "2026-12-29T21:57:59.696422+00:00",
+      "license": "ODbL-1.0",
+      "size": 457704,
+      "sha256": "c68375543623d2654cfdec744b32f6187fd71b8228a9c48c85dc167b3479e087",
+      "places": 797,
+      "nodes": 33331
+    },
+    {
+      "id": "moscow",
+      "name": "Moscow centre",
+      "name_ru": "Москва, центр",
+      "center": [
+        55.7556,
+        37.6154
+      ],
+      "bounds": [
+        37.54,
+        55.7,
+        37.71,
+        55.82
+      ],
+      "source": "https://download.bbbike.org/osm/bbbike/Moscow/",
+      "built_at": "2026-12-29T21:57:44.205667+00:00",
+      "license": "ODbL-1.0",
+      "size": 3876892,
+      "sha256": "09b3f9242ce24e95cdbd3d1898b2ea06c202d09f214656932262641beed44853",
+      "places": 9325,
+      "nodes": 261903
+    },
+    {
+      "id": "andorra",
+      "name": "Andorra la Vella",
+      "name_ru": "Андорра-ла-Велья",
+      "center": [
+        42.5069391,
+        1.5212467
+      ],
+      "bounds": [
+        1.35,
+        42.4,
+        1.8,
+        42.7
+      ],
+      "source": "https://download.geofabrik.de/europe/andorra-latest.osm.pbf",
+      "built_at": "2026-12-29T21:56:50.118840+00:00",
+      "license": "ODbL-1.0",
+      "size": 1288761,
+      "sha256": "02c0f7a8bc10e700117a45fbfe4bacb09f72f7d7f182808b0760cd43c26a77b8",
+      "places": 612,
+      "nodes": 104698
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Open city data (separate from Wayloom's MIT code)
+
+The compressed `.json.gz` files in this directory are derived databases from OpenStreetMap. They are licensed under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+- Saratov centre: bounded public [SliceOSM](https://slice.openstreetmap.us/) extract, downloaded 29 December 2026.
+- Moscow centre: public [BBBike Moscow PBF](https://download.bbbike.org/osm/bbbike/Moscow/), downloaded 29 December 2026.
+- Andorra la Vella: public [Geofabrik Andorra PBF](https://download.geofabrik.de/europe/andorra-latest.osm.pbf), downloaded 29 December 2026.
+
+Exact geographic boxes, build timestamps, counts and SHA-256 checksums are recorded in `pages-cities.json`. The open graph and place catalog inside each gzip file can be read with standard gzip and JSON tools. Public data packages deliberately omit contributor username, UID, changeset and private data. The map is a Protomaps Produced Work. Data may be incomplete and changes over time. Do not rely on it as proof of lawful or safe pedestrian access. Verify local conditions.
