@@ -1,0 +1,81 @@
+name: Deploy Wayloom Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "data-packs/**"
+      - "pages-cities.json"
+      - "package*.json"
+      - "vite.config.js"
+      - "scripts/build_pages.py"
+      - "scripts/install-map-assets.sh"
+      - "scripts/pages_test_server.py"
+      - "tests/static-routing.test.js"
+      - "tests/pages_ui_smoke.py"
+      - ".github/workflows/pages.yml"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: wayloom-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/configure-pages@v5
+      - run: npm ci && node --test tests/static-routing.test.js && npm run build:pages
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/pages-cache
+            data/map-assets
+          key: wayloom-pages-data-v1-${{ hashFiles('pages-cities.json') }}
+      - name: Build lightweight maps for each installed city
+        run: |
+          mkdir -p /tmp/pmtiles
+          curl --fail --location --retry 2 --max-time 60 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz -o /tmp/pmtiles/archive.tgz
+          echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  /tmp/pmtiles/archive.tgz" | sha256sum --check
+          tar -xzf /tmp/pmtiles/archive.tgz -C /tmp/pmtiles
+          test -d data/map-assets || ./scripts/install-map-assets.sh
+          python scripts/build_pages.py --pmtiles /tmp/pmtiles/pmtiles
+      - name: Verify the purely static app on desktop and mobile
+        run: |
+          pip install -r requirements.txt playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          uvicorn scripts.pages_test_server:app --host 127.0.0.1 --port 8081 --no-access-log >/tmp/wayloom-pages.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8081/wayloom/ >/dev/null && break; sleep 1; done
+          python tests/pages_ui_smoke.py || { cat /tmp/wayloom-pages.log; exit 1; }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pages-ui
+          path: test-results/
+          if-no-files-found: warn
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
