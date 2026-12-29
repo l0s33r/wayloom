@@ -31,14 +31,24 @@ function mapNote(msg){$('mapNote').textContent=msg;$('mapNote').hidden=false}
 async function initMap(){
  try{
   const [ml,tiles,styleModule]=await Promise.all([import('maplibre-gl'),import('pmtiles'),import('@protomaps/basemaps')]);
-  maplibregl=ml;const {Protocol}=tiles;const {layers,namedFlavor}=styleModule;
+  maplibregl=ml;const {Protocol,PMTiles}=tiles;const {layers,namedFlavor}=styleModule;
   const protocol=new Protocol();maplibregl.addProtocol('pmtiles',protocol.tile);
-  const base=config?.map_ready;
+  let base=Boolean(config?.map_ready),initialCenter=[12,30],initialZoom=2;
+  if(base){
+   try{
+    const archive=new PMTiles(location.origin+'/maps/base.pmtiles');protocol.add(archive);
+    const header=await archive.getHeader();
+    initialCenter=[header.centerLon,header.centerLat];
+    const span=Math.max(header.maxLon-header.minLon,header.maxLat-header.minLat);
+    initialZoom=span<3?10:span<35?5:Math.max(2,header.centerZoom);
+   }catch(e){base=false;console.warn('Basemap header:',e?.message||String(e));mapNote(t('mapAssetError'))}
+  }
   const style=base?{version:8,glyphs:location.origin+'/maps/assets/fonts/{fontstack}/{range}.pbf',sprite:location.origin+'/maps/assets/sprites/v4/light',sources:{protomaps:{type:'vector',url:'pmtiles://'+location.origin+'/maps/base.pmtiles',attribution:'© OpenStreetMap contributors · Protomaps'}},layers:layers('protomaps',namedFlavor('light'),{lang:lang==='ru'?'ru':'en'})}:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e7ebdf'}}]};
-  map=new maplibregl.Map({container:'map',style,center:startPoint?[startPoint.lon,startPoint.lat]:[12,30],zoom:startPoint?13:2,attributionControl:false,minZoom:1,maxZoom:19});
+  map=new maplibregl.Map({container:'map',style,center:startPoint?[startPoint.lon,startPoint.lat]:initialCenter,zoom:startPoint?13:initialZoom,attributionControl:false,minZoom:1,maxZoom:19});
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
-  map.once('load',()=>{mapLoaded=true;$('mapEmpty').hidden=true;if(route)showRoute(route);else if(startPoint){showStart();fitRoute(null)}});
-  map.on('error',()=>{if(config?.map_ready)mapNote(t('mapAssetError'))});
+  const ready=()=>{if(mapLoaded)return;mapLoaded=true;$('mapEmpty').hidden=true;if(route)showRoute(route);else if(startPoint){showStart();fitRoute(null)}};
+  map.once('style.load',ready);map.once('load',ready);
+  map.on('error',e=>{console.warn('Map rendering:',e?.error?.message||String(e?.error||e));if(config?.map_ready)mapNote(t('mapAssetError'))});
   map.on('click',e=>{if(isPlanning)return;setStart({lat:e.lngLat.lat,lon:e.lngLat.wrap().lng,name:t('place')},false)});
   if(!base)mapNote(t('mapMissing'));
  }catch{map=null;mapNote(t('mapUnsupported'));$('mapEmpty').hidden=false}
@@ -51,7 +61,7 @@ function setStart(p,move=true){
  $('search').value=startPoint.name;$('mapLocation').textContent=startPoint.name;
  $('startHint').textContent=startPoint.lat.toFixed(5)+', '+startPoint.lon.toFixed(5);
  closeSearch();
- if(map&&mapLoaded){showStart();if(move)map.flyTo({center:[p.lon,p.lat],zoom:14,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:700})}
+ if(map){if(move)map.flyTo({center:[p.lon,p.lat],zoom:14,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:700});if(mapLoaded)showStart()}
 }
 function showStart(){if(!mapLoaded||!startPoint)return;for(const m of markers)m.remove();markers=[];const el=node('div','marker start','•');markers.push(new maplibregl.Marker({element:el}).setLngLat([startPoint.lon,startPoint.lat]).addTo(map))}
 function clearMap(){if(!mapLoaded)return;for(const m of markers)m.remove();markers=[];if(map.getLayer('walking-line'))map.removeLayer('walking-line');if(map.getLayer('walking-halo'))map.removeLayer('walking-halo');if(map.getSource('walking'))map.removeSource('walking')}
@@ -66,7 +76,7 @@ $('locate').onclick=()=>{if(!navigator.geolocation){notify(t('gpsError'),true);r
 $('fitBtn').onclick=()=>fitRoute();
 $('duration').oninput=updateTime;document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{$('duration').value=b.dataset.time;updateTime()});
 $('langBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';try{localStorage.setItem('wayloom-lang',lang)}catch{}tr()};
-function localDate(){const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+function localDate(){const d=new Date();d.setMinutes(0,0,0);const h=d.getHours();if(h>=17){d.setDate(d.getDate()+1);d.setHours(10)}else if(h<9)d.setHours(10);else d.setHours(h+1);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 $('departure').value=localDate();
 function settings(){return {lat:startPoint?.lat,lon:startPoint?.lon,minutes:Number($('duration').value),start:$('departure').value,categories:[...document.querySelectorAll('#categories input:checked')].map(x=>x.value),round_trip:$('loop').checked,free_only:$('freeOnly').checked,accessible:$('accessible').checked,pace:$('pace').value,max_stops:7,excluded:[...excluded],lang}}
 function setBusy(on){isPlanning=on;$('buildBtn').disabled=on;$('buildBtn').setAttribute('aria-busy',String(on));$('buildBtn').querySelector('span').textContent=t(on?'planning':'build')}

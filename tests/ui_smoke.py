@@ -10,9 +10,12 @@ with sync_playwright() as p:
     for viewport in ({"width":1440,"height":1000},{"width":390,"height":844}):
         context=browser.new_context(viewport=viewport,locale="en-US",reduced_motion="reduce",accept_downloads=True)
         page=context.new_page()
-        errors=[]; external=[]
+        errors=[]; external=[]; map_ranges=[]
         page.on("request", lambda r: external.append(r.url) if r.url.startswith(("http://","https://")) and not r.url.startswith(BASE+"/") else None)
         page.on("pageerror",lambda e: errors.append(str(e)))
+        page.on("console", lambda m: print("BROWSER",m.type,m.text[:500]) if m.type in ("error","warning") else None)
+        page.on("requestfailed",lambda r: print("FAILED",r.url,r.failure))
+        page.on("response",lambda r: map_ranges.append(r.status) if "/maps/base.pmtiles" in r.url else None)
         page.goto(BASE,wait_until="networkidle")
         page.locator("#coverage").wait_for()
         page.locator("#search").fill(CITY)
@@ -24,6 +27,9 @@ with sync_playwright() as p:
         assert page.locator(".stop").count()>1
         assert page.locator("body").evaluate("(el)=>el.scrollWidth <= window.innerWidth+2")
         assert page.locator(".maplibregl-canvas").count()==1
+        page.locator(".marker").first.wait_for(timeout=15000)
+        assert page.locator(".marker").count()>=len(page.locator(".stop-num").all())+1
+        assert 206 in map_ranges,map_ranges
         assert not errors,errors
         page.locator("#saveRoute").click()
         page.locator("#savedBtn").click()
@@ -34,6 +40,8 @@ with sync_playwright() as p:
         assert "<gpx " in xml and "<trkpt " in xml
         # The public app must not make any cross-origin API/tile requests.
         assert not external,external
+        page.locator("#toast").wait_for(state="hidden",timeout=8000)
+        page.locator("#map").scroll_into_view_if_needed()
         page.screenshot(path=f"test-results/wayloom-{viewport['width']}.png",full_page=True)
         print(viewport,"PASS",page.locator("#metrics").inner_text().replace("\n"," | "))
         context.close()
