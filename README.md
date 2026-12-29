@@ -8,7 +8,7 @@
 
 A free, self-hosted walking atlas that makes city exploration feel personal.
 
-[Русский](README.ru.md) · [Deployment](docs/deployment.md) · [Architecture](docs/architecture.md)
+**[Open Wayloom ↗](https://l0s33r.github.io/wayloom/)** · [Русский](README.ru.md) · [Deployment](docs/deployment.md) · [Architecture](docs/architecture.md)
 
 </div>
 
@@ -36,6 +36,8 @@ A verified route from the [desktop and mobile integration test](https://github.c
 </details>
 
 ## Lightweight static edition
+
+**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation or server required. The initial city catalog and pedestrian graph are 0.44 MiB (Saratov), 3.70 MiB (Moscow), and 1.23 MiB (Andorra), plus map data (4.57, 16.63 and 9.52 MiB respectively). Only the selected city is loaded. On devices without WebGL, the itinerary and GPX export remain available.
 
 The browser-local edition downloads compact city data only when selected, and uses an OSM pedestrian graph inside a worker. Initial coverage: central Saratov, central Moscow and Andorra. See [GitHub Pages edition](docs/pages.md) for precise limitations and data provenance. The native Valhalla self-hosted mode remains unchanged.
 
@@ -81,6 +83,6 @@ Configure `WAYLOOM_DATA` to a prepared dataset directory. To build graph and cat
 
 ## Data
 
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Basemap from [Protomaps](https://protomaps.com/); routing from [Valhalla](https://valhalla.github.io/valhalla/). Data is not included in this repository. Open map data is not a guarantee of prices, operating hours or safe/accessibility conditions. Check local signs.
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Basemap from [Protomaps](https://protomaps.com/); routing from [Valhalla](https://valhalla.github.io/valhalla/). Compact ODbL city packs are included in [data-packs](data-packs/); full regional and planet datasets are not included. Open map data is not a guarantee of prices, operating hours or safe/accessibility conditions. Check local signs.
 
 Code: MIT. Map data and third-party packages retain their respective licences.
