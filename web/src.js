@@ -1,5 +1,6 @@
 let maplibregl;
 import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import './style.css';
 
 const $=id=>document.getElementById(id);
@@ -31,7 +32,7 @@ function mapNote(msg){$('mapNote').textContent=msg;$('mapNote').hidden=false}
 async function initMap(){
  try{
   const [ml,tiles,styleModule]=await Promise.all([import('maplibre-gl'),import('pmtiles'),import('@protomaps/basemaps')]);
-  maplibregl=ml;const {Protocol,PMTiles}=tiles;const {layers,namedFlavor}=styleModule;
+  maplibregl=ml;maplibregl.setWorkerUrl(workerUrl);const {Protocol,PMTiles}=tiles;const {layers,namedFlavor}=styleModule;
   const protocol=new Protocol();maplibregl.addProtocol('pmtiles',protocol.tile);
   let base=Boolean(config?.map_ready),initialCenter=[12,30],initialZoom=2;
   if(base){
@@ -48,6 +49,11 @@ async function initMap(){
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
   const ready=()=>{if(mapLoaded)return;mapLoaded=true;$('mapEmpty').hidden=true;if(route)showRoute(route);else if(startPoint){showStart();fitRoute(null)}};
   map.once('style.load',ready);map.once('load',ready);
+  map.on('idle',()=>{
+   if(base&&map.isSourceLoaded('protomaps')&&map.queryRenderedFeatures().some(f=>f.source==='protomaps')){
+    $('map').dataset.basemapRendered='true';$('mapNote').hidden=true;
+   }
+  });
   map.on('error',e=>{console.warn('Map rendering:',e?.error?.message||String(e?.error||e));if(config?.map_ready)mapNote(t('mapAssetError'))});
   map.on('click',e=>{if(isPlanning)return;setStart({lat:e.lngLat.lat,lon:e.lngLat.wrap().lng,name:t('place')},false)});
   if(!base)mapNote(t('mapMissing'));

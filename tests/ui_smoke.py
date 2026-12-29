@@ -30,6 +30,7 @@ with sync_playwright() as p:
         page.locator(".marker").first.wait_for(timeout=15000)
         assert page.locator(".marker").count()>=len(page.locator(".stop-num").all())+1
         assert 206 in map_ranges,map_ranges
+        page.locator("#map[data-basemap-rendered=true]").wait_for(timeout=20000)
         assert not errors,errors
         page.locator("#saveRoute").click()
         page.locator("#savedBtn").click()
