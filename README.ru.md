@@ -4,7 +4,7 @@
 
 Бесплатный самостоятельный планировщик прогулок. Выбираешь начальную точку, время, интересы и темп. Wayloom подбирает реальные места OpenStreetMap и проверяет пеший маршрут через локальный движок Valhalla. Не придумывает достопримечательности, отзывы и цены.
 
-[English](README.md) · [Развёртывание](docs/deployment.md) · [Архитектура](docs/architecture.md)
+**[Открыть Wayloom ↗](https://l0s33r.github.io/wayloom/)** · [English](README.md) · [Развёртывание](docs/deployment.md) · [Архитектура](docs/architecture.md)
 
 [![CI](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml) [![Интеграция](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml)
 
@@ -20,6 +20,8 @@
 </details>
 
 ## Облегчённая версия
+
+**[Открыть бесплатное приложение](https://l0s33r.github.io/wayloom/)** без установки и сервера. Граф и каталог выбранного города: Саратов 0,44 МиБ, Москва 3,70 МиБ, Андорра 1,23 МиБ. Карта дополнительно: 4,57, 16,63 и 9,52 МиБ соответственно. На устройствах без WebGL доступны список остановок и GPX.
 
 Маршруты считаются в браузере по небольшим наборам данных выбранного города. Начальное покрытие: центр Саратова, центр Москвы и Андорра. [Подробнее о версии GitHub Pages](docs/pages.md). Полноценный self-hosted режим с Valhalla сохранён.
 
