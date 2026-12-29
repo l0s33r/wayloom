@@ -1,0 +1,57 @@
+name: Real-data integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "web/**"
+      - "scripts/**"
+      - "requirements*.txt"
+      - "package*.json"
+      - ".github/workflows/integration.yml"
+permissions:
+  contents: read
+jobs:
+  regional-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: pip install -r requirements.txt -r requirements-engine.txt -r requirements-import.txt playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: npm ci && npm run build
+      - name: Fetch and import real regional data
+        run: |
+          curl --fail --location --retry 2 --max-time 120 https://download.geofabrik.de/europe/andorra-latest.osm.pbf -o data/andorra.osm.pbf
+          python scripts/import_osm.py data/andorra.osm.pbf --out data/catalog.sqlite --coverage Andorra
+          python scripts/build_graph.py data/andorra.osm.pbf --data data
+          python scripts/smoke_real.py --city "Andorra la Vella"
+      - name: Install local basemap and assets
+        run: |
+          mkdir -p /tmp/pmtiles
+          curl --fail --location --retry 2 --max-time 60 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz -o /tmp/pmtiles/archive.tgz
+          echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  /tmp/pmtiles/archive.tgz" | sha256sum --check
+          tar -xzf /tmp/pmtiles/archive.tgz -C /tmp/pmtiles
+          /tmp/pmtiles/pmtiles extract https://latest.protomaps.com/v4.pmtiles data/base.pmtiles --bbox=1.35,42.4,1.8,42.7 --maxzoom=15 --download-threads=2
+          ./scripts/install-map-assets.sh
+      - name: Desktop and mobile real-data UI
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log >/tmp/wayloom.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 1; done
+          python tests/ui_smoke.py || { cat /tmp/wayloom.log; exit 1; }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: wayloom-ui
+          path: test-results/
+          if-no-files-found: warn

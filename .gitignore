@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.deps/
+.venv/
+__pycache__/
+*.pyc
+.env
+data/*
+!data/.gitkeep
+*.core
+core
+*.log
+test-results/
+playwright-report/
+.DS_Store

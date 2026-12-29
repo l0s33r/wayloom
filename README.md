@@ -1,2 +1,67 @@
+<div align="center">
+
+<img src="web/public/favicon.svg" width="72" alt="Wayloom logo">
+
 # wayloom
-A free, self-hosted walking atlas with real OpenStreetMap routes, curated itineraries, and no accounts or paid APIs.
+
+**A city, one walk at a time.**
+
+A free, self-hosted walking atlas that makes city exploration feel personal.
+
+[Русский](README.ru.md) · [Deployment](docs/deployment.md) · [Architecture](docs/architecture.md)
+
+</div>
+
+```text
+      start ────────○ landmark
+         ·              ·
+       ○ café         ○ park
+          ············
+         walks, not wishlists.
+```
+
+Wayloom takes a starting point, interests, local departure time and available minutes. It finds real OpenStreetMap places, computes actual pedestrian paths on a locally hosted Valhalla graph, and builds a diverse itinerary that fits the time budget. No LLM-generated attractions, invented reviews or subscription walls.
+
+## The experience
+
+- Map-first, mobile-friendly planner with English and Russian interfaces.
+- Choose a city or mapped landmark, tap the map, or use your location with permission.
+- Real walking route, visit durations, time budget, optional return to the start.
+- Cultural sites, parks, cafés, restaurants, local shops, viewpoints and art.
+- Conservative opening-hours parsing, known-free filter, wheelchair-aware routing.
+- GPX export, print, local saved walks, and shareable **settings** in a URL fragment.
+- Same-origin local basemap, local place catalog, local routing; no runtime API keys or tracking.
+
+## Get it running
+
+Linux server, Docker + Compose. Prepare a real OSM PBF and compatible Protomaps PMTiles archive for the geographic coverage you want to serve:
+
+```bash
+cp .env.example .env
+./scripts/prepare-data.sh /absolute/path/region.osm.pbf "Your actual region"
+cp /absolute/path/basemap.pmtiles data/base.pmtiles
+./scripts/install-map-assets.sh
+docker compose up -d
+```
+
+See [deployment](docs/deployment.md) for official data download links, HTTPS, safe updates, attribution and verification. Coverage is determined by the datasets installed on your server. Regional extracts are practical; planet-wide maps and routing require a suitably sized host and a verified planet-scale import. No fake fallback itineraries ship.
+
+## Development
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt -r requirements-engine.txt -r requirements-import.txt
+npm ci
+npm run build
+python -m unittest discover -s tests -v
+uvicorn app.main:app --no-proxy-headers --no-access-log
+```
+
+Configure `WAYLOOM_DATA` to a prepared dataset directory. To build graph and catalog locally, see `scripts/import_osm.py --help` and `scripts/build_graph.py --help`. The app works with a local Valhalla Actor or a private operator-configured Valhalla service. If data is not present, the API reports missing coverage.
+
+## Data
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Basemap from [Protomaps](https://protomaps.com/); routing from [Valhalla](https://valhalla.github.io/valhalla/). Data is not included in this repository. Open map data is not a guarantee of prices, operating hours or safe/accessibility conditions. Check local signs.
+
+Code: MIT. Map data and third-party packages retain their respective licences.

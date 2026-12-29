@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.deps
+.venv
+data
+tests
+__pycache__
+*.pyc
+.env
+test-results

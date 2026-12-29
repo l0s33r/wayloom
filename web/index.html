@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Wayloom creates free, personal walking routes around cities using open map data. Choose your time, interests and starting point. No account or subscriptions.">
+<meta name="theme-color" content="#f5f3ed">
+<meta property="og:title" content="Wayloom — A city, one walk at a time">
+<meta property="og:description" content="Free, personal city walks. Discover sights, cafés, parks and culture at your own pace.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<title>Wayloom — A city, one walk at a time</title>
+</head>
+<body>
+<a class="skip" href="#planner">Skip to route planner</a>
+<header class="masthead">
+  <a class="brand" href="/" aria-label="Wayloom home">
+    <svg viewBox="0 0 42 42" width="38" height="38" fill="none" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#243f38"/><path d="M10 28l7-13 7 11 8-14" stroke="#f4eddd" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="28" r="3" fill="#e1ae6d"/><circle cx="32" cy="12" r="3" fill="#e1ae6d"/></svg>
+    <span>wayloom<small data-i="brandSub">THE WALKING ATLAS</small></span>
+  </a>
+  <div class="mast-right"><span class="badge" data-i="freeBadge">Free · no account</span><button class="plain" id="savedBtn" data-i="saved">Saved walks</button><button class="lang" id="langBtn" aria-label="Change language">RU</button></div>
+</header>
+<main id="planner">
+<section class="workspace">
+<aside class="side" aria-label="Route planner">
+<div class="intro"><div class="eyebrow"><span class="status-dot"></span><span data-i="edition">YOUR CITY, YOUR PACE</span></div>
+<h1 data-i="headline">A city,<br>one walk at a time.</h1><p data-i="tagline">Start anywhere. Tell us what makes you curious. We’ll find a walk worth taking.</p></div>
+<div class="status" id="coverage" role="status" data-i="loading">Loading map data…</div>
+<form id="form">
+<div class="group">
+<label for="search" class="label"><span class="number">01</span><span data-i="start">Starting point</span></label>
+<div class="search-wrap"><div class="field search-field"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="City or landmark" autocomplete="off" spellcheck="false" aria-controls="suggestions" aria-expanded="false"><button type="button" class="icon-button" id="locate" title="Use my location" aria-label="Use my location"><svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button></div><div id="suggestions" class="suggestions" hidden></div></div>
+<p class="hint" id="startHint" data-i="startHint">Search a city, tap the map, or use your location.</p>
+</div>
+<div class="group">
+<label class="label" for="duration"><span class="number">02</span><span data-i="time">Time to explore</span><output id="timeOutput">3 h</output></label>
+<input id="duration" type="range" min="30" max="480" step="15" value="180">
+<div class="range-scale"><span>30 min</span><span>4 h</span><span>8 h</span></div>
+<div class="presets"><button type="button" data-time="60" data-i="quick">Quick · 1h</button><button type="button" data-time="180" data-i="half">Half day · 3h</button><button type="button" data-time="360" data-i="day">Long walk · 6h</button></div>
+<div class="clock-row"><label for="departure" data-i="departure">Start at (local time)</label><input id="departure" type="datetime-local" required></div>
+</div>
+<div class="group">
+<label class="label"><span class="number">03</span><span data-i="interests">What are you drawn to?</span></label>
+<div class="chips" id="categories" aria-label="Interests"></div>
+</div>
+<details class="group options" id="options"><summary><span class="number">04</span><span data-i="fine">Fine-tune your walk</span><span class="plus">+</span></summary>
+<label class="small-label" for="pace" data-i="pace">Walking pace</label><select id="pace"><option value="relaxed" data-i="relaxed">Relaxed</option><option value="normal" selected data-i="normal">Normal</option><option value="brisk" data-i="brisk">Brisk</option></select>
+<label class="toggle"><input id="loop" type="checkbox" checked><span data-i="loop">Return to starting point</span></label>
+<label class="toggle"><input id="freeOnly" type="checkbox"><span data-i="freeOnly">Only explicitly free places</span></label>
+<label class="toggle"><input id="accessible" type="checkbox"><span data-i="accessible">Wheelchair-aware route*</span></label>
+<p class="hint" data-i="accessHint">*Based on available map tags; accessibility is not guaranteed.</p></details>
+<div class="build-area"><button class="build" id="buildBtn" type="submit"><span data-i="build">Make my walk</span><svg viewBox="0 0 20 20" fill="none" width="19" height="19"><path d="M3 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="hint" data-i="disclaimer">No tracking. No subscriptions. All routes use open map data.</p></div>
+</form>
+</aside>
+<section class="map-area" aria-label="Interactive map">
+<div id="map" aria-label="Map"></div>
+<div class="map-top"><div class="map-label"><span class="map-dot"></span><span id="mapLocation" data-i="mapPick">Choose where to begin</span></div><button id="fitBtn" class="map-control" type="button" title="Fit route" aria-label="Fit route"><svg viewBox="0 0 24 24" class="icon" fill="none"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M9 12h6m-3-3v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="map-note" id="mapNote" hidden></div>
+<div id="mapEmpty" class="map-empty" hidden><div class="route-mark" aria-hidden="true">⌁</div><h2 data-i="emptyMap">Every walk begins somewhere.</h2><p data-i="emptyMapSub">Choose a starting point and the places you want to explore.</p></div>
+<div class="map-bottom"><span data-i="mapClick">Click the map to set your start</span><span class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">Protomaps</a></span></div>
+</section>
+</section>
+<section class="results" id="results" hidden aria-live="polite">
+<div class="results-header"><div><p class="eyebrow" data-i="routeKicker">YOUR WALK</p><h2 id="routeTitle" data-i="routeTitle">An afternoon well spent.</h2></div><div class="actions"><button id="saveRoute" class="outline" data-i="save">Save</button><button id="shareRoute" class="outline" data-i="share">Share settings</button><button id="exportRoute" class="outline">GPX</button><button id="printRoute" class="outline" data-i="print">Print</button></div></div>
+<div class="metrics" id="metrics"></div>
+<div class="itinerary" id="itinerary"></div>
+<p class="result-note" data-i="resultNote">Walking times are estimates. Check opening hours, entry fees, crossings and local access signs before visiting.</p>
+</section>
+</main>
+<footer><span>Wayloom <span class="v">/ 01</span> <span data-i="footer">A little more outside.</span></span><span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap ODbL</a> · <span data-i="footerFree">No accounts, no trackers.</span></span></footer>
+<dialog id="savedDialog"><div class="dialog-top"><h2 data-i="saved">Saved walks</h2><button class="outline" id="closeSaved" data-i="close">Close</button></div><p class="hint" data-i="savedHint">Stored on this device only.</p><div id="savedList"></div></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<script type="module" src="/src.js"></script>
+</body></html>

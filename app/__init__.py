@@ -1,0 +1,1 @@
+"""Wayloom walking itinerary planner."""
