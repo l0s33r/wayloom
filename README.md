@@ -44,6 +44,8 @@ cp /absolute/path/basemap.pmtiles data/base.pmtiles
 docker compose up -d
 ```
 
+For a regional all-in-one installer, see `scripts/bootstrap.sh REGION_PBF_URL "Coverage" "min_lon,min_lat,max_lon,max_lat"`. A deliberately confirmed planet mode is also available on suitable infrastructure.
+
 See [deployment](docs/deployment.md) for official data download links, HTTPS, safe updates, attribution and verification. Coverage is determined by the datasets installed on your server. Regional extracts are practical; planet-wide maps and routing require a suitably sized host and a verified planet-scale import. No fake fallback itineraries ship.
 
 ## Development

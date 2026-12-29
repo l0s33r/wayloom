@@ -13,6 +13,9 @@ The code is geography-agnostic. The **installed data** decides where users can s
 
 ## 2. Install on Linux
 
+Alternatively use the all-in-one `scripts/bootstrap.sh` (regional PBF URL, coverage, matching bbox), which downloads and builds local data, extracts PMTiles, installs glyphs/sprites, then starts Compose. For deliberate planet import on a suitable host, `ALLOW_PLANET_IMPORT=1 ./scripts/bootstrap.sh --planet` is available. The planet PMTiles archive alone was approximately 140.6 GB on 29 December 2026; the PBF, working graph and indexes require substantially more. The script enforces a 500 GB free-space floor, not a complete sizing guarantee. Optional `PBF_SHA256` verifies an operator-supplied trusted upstream hash. Before running, set your domain in .env and validate memory/storage. If interrupted, inspect the incomplete files before retrying. Do not remove live data.
+
+
 Install Docker Engine with Compose v2 and Git. Clone the repository and copy `.env.example` to `.env`. Set `SITE_ADDRESS=walks.example.org` after pointing DNS at your host (Caddy manages HTTPS automatically), or `SITE_ADDRESS=:80` for HTTP local testing. GPS on real devices requires HTTPS or localhost.
 
 ```sh

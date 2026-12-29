@@ -10,7 +10,8 @@ with sync_playwright() as p:
     for viewport in ({"width":1440,"height":1000},{"width":390,"height":844}):
         context=browser.new_context(viewport=viewport,locale="en-US",reduced_motion="reduce",accept_downloads=True)
         page=context.new_page()
-        errors=[]
+        errors=[]; external=[]
+        page.on("request", lambda r: external.append(r.url) if r.url.startswith(("http://","https://")) and not r.url.startswith(BASE+"/") else None)
         page.on("pageerror",lambda e: errors.append(str(e)))
         page.goto(BASE,wait_until="networkidle")
         page.locator("#coverage").wait_for()
@@ -32,6 +33,7 @@ with sync_playwright() as p:
         xml=Path(downloaded.value.path()).read_text()
         assert "<gpx " in xml and "<trkpt " in xml
         # The public app must not make any cross-origin API/tile requests.
+        assert not external,external
         page.screenshot(path=f"test-results/wayloom-{viewport['width']}.png",full_page=True)
         print(viewport,"PASS",page.locator("#metrics").inner_text().replace("\n"," | "))
         context.close()
