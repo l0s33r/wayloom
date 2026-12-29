@@ -6,6 +6,19 @@
 
 [English](README.md) · [Развёртывание](docs/deployment.md) · [Архитектура](docs/architecture.md)
 
+[![CI](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml) [![Интеграция](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml)
+
+## Настоящая прогулка, а не макет
+
+![Реальный пеший маршрут в Андорре-ла-Велье](docs/desktop.webp)
+
+[Проверка на компьютере и телефоне](https://github.com/l0s33r/wayloom/actions/runs/52620338610): 3,44 км, 5 остановок, 2 ч 41 мин. Подложка, места и граф улиц получены из реальных открытых данных.
+
+<details>
+<summary>Мобильная версия</summary>
+<br><img src="docs/mobile.webp" width="390" alt="Мобильный интерфейс Wayloom с картой и маршрутом">
+</details>
+
 ## Возможности
 
 - Адаптивная интерактивная карта, русский и английский языки.

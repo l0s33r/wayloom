@@ -22,6 +22,19 @@ A free, self-hosted walking atlas that makes city exploration feel personal.
 
 Wayloom takes a starting point, interests, local departure time and available minutes. It finds real OpenStreetMap places, computes actual pedestrian paths on a locally hosted Valhalla graph, and builds a diverse itinerary that fits the time budget. No LLM-generated attractions, invented reviews or subscription walls.
 
+[![CI](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml) [![Real-data integration](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml)
+
+## A real walk, not a mockup
+
+![Wayloom desktop with a real walking route in Andorra la Vella](docs/desktop.webp)
+
+A verified route from the [desktop and mobile integration test](https://github.com/l0s33r/wayloom/actions/runs/52620338610): 3.44 km, five stops, 2 h 41 min. The map, places and pedestrian graph are actual local OpenStreetMap-derived data, not a demo itinerary.
+
+<details>
+<summary>Mobile preview</summary>
+<br><img src="docs/mobile.webp" width="390" alt="Wayloom running on a mobile viewport with map and walking itinerary">
+</details>
+
 ## The experience
 
 - Map-first, mobile-friendly planner with English and Russian interfaces.
