@@ -21,7 +21,10 @@
       "size": 457704,
       "sha256": "c68375543623d2654cfdec744b32f6187fd71b8228a9c48c85dc167b3479e087",
       "places": 797,
-      "nodes": 33331
+      "nodes": 33331,
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Saratov"
     },
     {
       "id": "moscow",
@@ -43,7 +46,10 @@
       "size": 3876892,
       "sha256": "09b3f9242ce24e95cdbd3d1898b2ea06c202d09f214656932262641beed44853",
       "places": 9325,
-      "nodes": 261903
+      "nodes": 261903,
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Moscow"
     },
     {
       "id": "andorra",
@@ -65,7 +71,185 @@
       "size": 1288761,
       "sha256": "02c0f7a8bc10e700117a45fbfe4bacb09f72f7d7f182808b0760cd43c26a77b8",
       "places": 612,
-      "nodes": 104698
+      "nodes": 104698,
+      "country": "Andorra",
+      "country_ru": "Андорра",
+      "timezone": "Europe/Andorra"
+    },
+    {
+      "id": "saint-petersburg",
+      "name": "Saint Petersburg centre",
+      "name_ru": "Санкт-Петербург, центр",
+      "center": [
+        59.9343,
+        30.3351
+      ],
+      "bounds": [
+        30.22,
+        59.88,
+        30.46,
+        60.0
+      ],
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Moscow",
+      "source": "https://download.bbbike.org/osm/bbbike/SanktPetersburg/",
+      "built_at": "2027-01-01T16:54:34.765671+00:00",
+      "license": "ODbL-1.0",
+      "size": 3829563,
+      "sha256": "0a21abe0e408f986df5a585009ef56a56b6c1ccde8cfcabdf336a54e7ff72846",
+      "places": 8373,
+      "nodes": 263965
+    },
+    {
+      "id": "istanbul",
+      "name": "Istanbul centre",
+      "name_ru": "Стамбул, центр",
+      "center": [
+        41.00858,
+        28.97872
+      ],
+      "bounds": [
+        28.92,
+        40.976,
+        29.07,
+        41.065
+      ],
+      "country": "Turkey",
+      "country_ru": "Турция",
+      "timezone": "Europe/Istanbul",
+      "source": "https://download.bbbike.org/osm/bbbike/Istanbul/",
+      "built_at": "2027-01-01T16:55:24.465091+00:00",
+      "license": "ODbL-1.0",
+      "size": 1459636,
+      "sha256": "55354e3fcf4f879c033975823364c04396f3adb07733c182b5340c2c982c859e",
+      "places": 8389,
+      "nodes": 91127
+    },
+    {
+      "id": "berlin",
+      "name": "Berlin centre",
+      "name_ru": "Берлин, центр",
+      "center": [
+        52.51628,
+        13.3777
+      ],
+      "bounds": [
+        13.33,
+        52.47,
+        13.48,
+        52.55
+      ],
+      "country": "Germany",
+      "country_ru": "Германия",
+      "timezone": "Europe/Berlin",
+      "source": "https://download.bbbike.org/osm/bbbike/Berlin/",
+      "built_at": "2027-01-01T17:01:01.921708+00:00",
+      "license": "ODbL-1.0",
+      "size": 2724047,
+      "sha256": "e6bca05eb23f8e4089f9f34d31bff66fde25961c91ce1f400cbd9aca86473de4",
+      "places": 14332,
+      "nodes": 170556
+    },
+    {
+      "id": "paris",
+      "name": "Paris centre",
+      "name_ru": "Париж, центр",
+      "center": [
+        48.8557,
+        2.347
+      ],
+      "bounds": [
+        2.27,
+        48.815,
+        2.42,
+        48.91
+      ],
+      "country": "France",
+      "country_ru": "Франция",
+      "timezone": "Europe/Paris",
+      "source": "https://download.bbbike.org/osm/bbbike/Paris/",
+      "built_at": "2027-01-01T17:02:02.231235+00:00",
+      "license": "ODbL-1.0",
+      "size": 6569510,
+      "sha256": "64d8ebe14da7e712e24b14371825d5f113dafa43c06b8a4a4132c6e36878e746",
+      "places": 24938,
+      "nodes": 428358
+    },
+    {
+      "id": "london",
+      "name": "London centre",
+      "name_ru": "Лондон, центр",
+      "center": [
+        51.5075,
+        -0.1277
+      ],
+      "bounds": [
+        -0.225,
+        51.46,
+        -0.055,
+        51.55
+      ],
+      "country": "United Kingdom",
+      "country_ru": "Великобритания",
+      "timezone": "Europe/London",
+      "source": "https://download.bbbike.org/osm/bbbike/London/",
+      "built_at": "2027-01-01T17:03:57.747499+00:00",
+      "license": "ODbL-1.0",
+      "size": 4378444,
+      "sha256": "f7c02e10a5b91dd3c5485d98360e60a8abf3a1aa8234abb7a166a3a8536462c8",
+      "places": 16654,
+      "nodes": 283954
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona centre",
+      "name_ru": "Барселона, центр",
+      "center": [
+        41.387,
+        2.17
+      ],
+      "bounds": [
+        2.1,
+        41.34,
+        2.23,
+        41.44
+      ],
+      "country": "Spain",
+      "country_ru": "Испания",
+      "timezone": "Europe/Madrid",
+      "source": "https://download.bbbike.org/osm/bbbike/Barcelona/",
+      "built_at": "2027-01-01T17:03:11.021040+00:00",
+      "license": "ODbL-1.0",
+      "size": 3719181,
+      "sha256": "30df9856af508ac6fc7750c692d48c94ead61d566c34df54ecea3835ae744c4d",
+      "places": 10409,
+      "nodes": 245682
+    },
+    {
+      "id": "amsterdam",
+      "name": "Amsterdam centre",
+      "name_ru": "Амстердам, центр",
+      "center": [
+        52.373,
+        4.892
+      ],
+      "bounds": [
+        4.82,
+        52.32,
+        4.98,
+        52.4
+      ],
+      "country": "Netherlands",
+      "country_ru": "Нидерланды",
+      "timezone": "Europe/Amsterdam",
+      "source": "https://download.bbbike.org/osm/bbbike/Amsterdam/",
+      "built_at": "2027-01-01T17:05:20.804305+00:00",
+      "license": "ODbL-1.0",
+      "size": 2242173,
+      "sha256": "c87a50e298bdee1bba3efffbeac65ad6ead680d725c9885ffe924a16c4fff63f",
+      "places": 5673,
+      "nodes": 159597
     }
   ]
 }

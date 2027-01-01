@@ -15,18 +15,31 @@ on:
       - "tests/static-routing.test.js"
       - "tests/pages_ui_smoke.py"
       - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "data-packs/**"
+      - "pages-cities.json"
+      - "package*.json"
+      - "vite.config.js"
+      - "scripts/build_pages.py"
+      - "scripts/install-map-assets.sh"
+      - "scripts/pages_test_server.py"
+      - "tests/static-routing.test.js"
+      - "tests/pages_ui_smoke.py"
+      - ".github/workflows/pages.yml"
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: wayloom-pages
+  group: wayloom-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -37,13 +50,15 @@ jobs:
         with:
           python-version: "3.12"
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - run: npm ci && node --test tests/static-routing.test.js && npm run build:pages
       - uses: actions/cache@v4
         with:
           path: |
             data/pages-cache
             data/map-assets
-          key: wayloom-pages-data-v1-${{ hashFiles('pages-cities.json') }}
+          key: wayloom-pages-data-v2-${{ hashFiles('pages-cities.json') }}
+          restore-keys: wayloom-pages-data-v2-
       - name: Build lightweight maps for each installed city
         run: |
           mkdir -p /tmp/pmtiles
@@ -68,9 +83,11 @@ jobs:
           path: test-results/
           if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -37,9 +37,11 @@ A verified route from the [desktop and mobile integration test](https://github.c
 
 ## Lightweight static edition
 
-**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation or server required. The initial city catalog and pedestrian graph are 0.44 MiB (Saratov), 3.70 MiB (Moscow), and 1.23 MiB (Andorra), plus map data (4.57, 16.63 and 9.52 MiB respectively). Only the selected city is loaded. On devices without WebGL, the itinerary and GPX export remain available.
+**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation, account or server required. Find a city by name or country (English/Russian), choose a starting point, and build a real walk on a local pedestrian graph. 10 city centres are available: Saratov, Moscow, Andorra la Vella, Saint Petersburg, Istanbul, Berlin, Paris, London, Barcelona and Amsterdam (99,502 mapped places). Full coverage is listed in [the city catalog](pages-cities.json), with exact bounds and provenance. Each city is fetched on demand; the app never bundles the world or silently downloads other cities.
 
-The browser-local edition downloads compact city data only when selected, and uses an OSM pedestrian graph inside a worker. Initial coverage: central Saratov, central Moscow and Andorra. See [GitHub Pages edition](docs/pages.md) for precise limitations and data provenance. The native Valhalla self-hosted mode remains unchanged.
+**Travel offline:** choose a city and press **Download city** while connected. The complete verified graph, local map archive and shared labels are saved in the browser; once it says *Available offline*, routes, maps, search, itinerary copy and GPX work without Internet. Install as a PWA from the browser menu (on iPhone: Share → Add to Home Screen). Browsers can evict data under storage pressure; test your download before leaving and keep a GPX backup. The Pages planner estimates departure in the selected city's local time and defaults to the last city opened.
+
+The browser edition is a bounded catalog of city centres, not global live routing. To support any region, prepare your own city pack or run the full self-hosted Valhalla mode. See [GitHub Pages edition](docs/pages.md) for limits, data provenance and instructions. Map rendering needs WebGL; itineraries and GPX still work without it.
 
 ## The experience
 
@@ -48,7 +50,7 @@ The browser-local edition downloads compact city data only when selected, and us
 - Real walking route, visit durations, time budget, optional return to the start.
 - Cultural sites, parks, cafés, restaurants, local shops, viewpoints and art.
 - Conservative opening-hours parsing, known-free filter, wheelchair-aware routing.
-- GPX export, print, local saved walks, and shareable **settings** in a URL fragment.
+- GPX export, itinerary copy, print, local saved walks, adjustable stop count, and shareable **settings** in a URL fragment.
 - Same-origin local basemap, local place catalog, local routing; no runtime API keys or tracking.
 
 ## Get it running

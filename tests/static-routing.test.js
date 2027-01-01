@@ -16,13 +16,17 @@ for(const meta of manifest.cities)test(meta.id+' real city graph, timed loop and
  assert.equal(city.id,meta.id);
  const graph=new Graph(city);
  assert.equal(graph.n,meta.nodes);
- const found=searchPlaces(city.places,meta.id==='saratov'?'Саратов':meta.id==='moscow'?'Москва':'Andorra','ru');
+ const candidate=city.places.find(x=>typeof x.name==='string'&&x.name.length>2);
+ assert.ok(candidate);
+ const found=searchPlaces(city.places,candidate.name,'en',meta.center[0],meta.center[1]);
  assert.ok(found.length);
  const plan=createPlan(city,graph,{lat:meta.center[0],lon:meta.center[1],minutes:180,start:'2026-12-30T10:00',round_trip:true,pace:'normal',lang:'ru',categories:['sights','coffee','parks','culture'],max_stops:7});
  assert.ok(plan.stops.length>=2);
  assert.ok(plan.geometry.length>2);
  assert.ok(plan.total_minutes<=180);
  assert.ok(plan.distance_km>0);
+ assert.deepEqual(plan.geometry[0],[plan.start.lon,plan.start.lat]);
+ assert.ok(plan.snap_distance_m>=0&&plan.snap_distance_m<=150);
  console.log(meta.id,plan.total_minutes,'minutes',plan.distance_km,'km',plan.stops.length,'stops');
  assert.throws(()=>createPlan(city,graph,{lat:-60,lon:150,minutes:180,start:'2026-12-30T10:00',categories:['sights']}),/outside/);
 });
