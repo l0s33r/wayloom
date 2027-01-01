@@ -1,0 +1,9 @@
+[
+ {"id":"saint-petersburg","name":"Saint Petersburg centre","name_ru":"Санкт-Петербург, центр","source_city":"SanktPetersburg","center":[59.9343,30.3351],"bounds":[30.22,59.88,30.46,60.0],"country":"Russia","country_ru":"Россия","timezone":"Europe/Moscow"},
+ {"id":"istanbul","name":"Istanbul centre","name_ru":"Стамбул, центр","source_city":"Istanbul","center":[41.00858,28.97872],"bounds":[28.92,40.976,29.07,41.065],"country":"Turkey","country_ru":"Турция","timezone":"Europe/Istanbul"},
+ {"id":"berlin","name":"Berlin centre","name_ru":"Берлин, центр","source_city":"Berlin","center":[52.51628,13.3777],"bounds":[13.33,52.47,13.48,52.55],"country":"Germany","country_ru":"Германия","timezone":"Europe/Berlin"},
+ {"id":"paris","name":"Paris centre","name_ru":"Париж, центр","source_city":"Paris","center":[48.8557,2.347],"bounds":[2.27,48.815,2.42,48.91],"country":"France","country_ru":"Франция","timezone":"Europe/Paris"},
+ {"id":"london","name":"London centre","name_ru":"Лондон, центр","source_city":"London","center":[51.5075,-0.1277],"bounds":[-0.225,51.46,-0.055,51.55],"country":"United Kingdom","country_ru":"Великобритания","timezone":"Europe/London"},
+ {"id":"barcelona","name":"Barcelona centre","name_ru":"Барселона, центр","source_city":"Barcelona","center":[41.387,2.17],"bounds":[2.10,41.34,2.23,41.44],"country":"Spain","country_ru":"Испания","timezone":"Europe/Madrid"},
+ {"id":"amsterdam","name":"Amsterdam centre","name_ru":"Амстердам, центр","source_city":"Amsterdam","center":[52.373,4.892],"bounds":[4.82,52.32,4.98,52.4],"country":"Netherlands","country_ru":"Нидерланды","timezone":"Europe/Amsterdam"}
+]

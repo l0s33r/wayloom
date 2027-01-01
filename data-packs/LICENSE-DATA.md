@@ -8,4 +8,7 @@ The compressed `.json.gz` files in this directory are derived databases from Ope
 - Moscow centre: public [BBBike Moscow PBF](https://download.bbbike.org/osm/bbbike/Moscow/), downloaded 29 December 2026.
 - Andorra la Vella: public [Geofabrik Andorra PBF](https://download.geofabrik.de/europe/andorra-latest.osm.pbf), downloaded 29 December 2026.
 
+- Saint Petersburg centre: public [BBBike Saint Petersburg PBF](https://download.bbbike.org/osm/bbbike/SanktPetersburg/), downloaded 1 January 2027.
+- Istanbul centre: public [BBBike Istanbul PBF](https://download.bbbike.org/osm/bbbike/Istanbul/), downloaded 1 January 2027.
+
 Exact geographic boxes, build timestamps, counts and SHA-256 checksums are recorded in `pages-cities.json`. The open graph and place catalog inside each gzip file can be read with standard gzip and JSON tools. Public data packages deliberately omit contributor username, UID, changeset and private data. The map is a Protomaps Produced Work. Data may be incomplete and changes over time. Do not rely on it as proof of lawful or safe pedestrian access. Verify local conditions.

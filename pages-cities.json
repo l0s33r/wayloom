@@ -21,7 +21,10 @@
       "size": 457704,
       "sha256": "c68375543623d2654cfdec744b32f6187fd71b8228a9c48c85dc167b3479e087",
       "places": 797,
-      "nodes": 33331
+      "nodes": 33331,
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Saratov"
     },
     {
       "id": "moscow",
@@ -43,7 +46,10 @@
       "size": 3876892,
       "sha256": "09b3f9242ce24e95cdbd3d1898b2ea06c202d09f214656932262641beed44853",
       "places": 9325,
-      "nodes": 261903
+      "nodes": 261903,
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Moscow"
     },
     {
       "id": "andorra",
@@ -65,7 +71,60 @@
       "size": 1288761,
       "sha256": "02c0f7a8bc10e700117a45fbfe4bacb09f72f7d7f182808b0760cd43c26a77b8",
       "places": 612,
-      "nodes": 104698
+      "nodes": 104698,
+      "country": "Andorra",
+      "country_ru": "Андорра",
+      "timezone": "Europe/Andorra"
+    },
+    {
+      "id": "saint-petersburg",
+      "name": "Saint Petersburg centre",
+      "name_ru": "Санкт-Петербург, центр",
+      "center": [
+        59.9343,
+        30.3351
+      ],
+      "bounds": [
+        30.22,
+        59.88,
+        30.46,
+        60.0
+      ],
+      "country": "Russia",
+      "country_ru": "Россия",
+      "timezone": "Europe/Moscow",
+      "source": "https://download.bbbike.org/osm/bbbike/SanktPetersburg/",
+      "built_at": "2027-01-01T16:54:34.765671+00:00",
+      "license": "ODbL-1.0",
+      "size": 3829563,
+      "sha256": "0a21abe0e408f986df5a585009ef56a56b6c1ccde8cfcabdf336a54e7ff72846",
+      "places": 8373,
+      "nodes": 263965
+    },
+    {
+      "id": "istanbul",
+      "name": "Istanbul centre",
+      "name_ru": "Стамбул, центр",
+      "center": [
+        41.00858,
+        28.97872
+      ],
+      "bounds": [
+        28.92,
+        40.976,
+        29.07,
+        41.065
+      ],
+      "country": "Turkey",
+      "country_ru": "Турция",
+      "timezone": "Europe/Istanbul",
+      "source": "https://download.bbbike.org/osm/bbbike/Istanbul/",
+      "built_at": "2027-01-01T16:55:24.465091+00:00",
+      "license": "ODbL-1.0",
+      "size": 1459636,
+      "sha256": "55354e3fcf4f879c033975823364c04396f3adb07733c182b5340c2c982c859e",
+      "places": 8389,
+      "nodes": 91127
     }
   ]
 }
