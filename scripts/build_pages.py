@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage small, pre-built city packs and local map archives for GitHub Pages."""
-import argparse,gzip,hashlib,json,shutil,subprocess
+import argparse,base64,gzip,hashlib,json,shutil,subprocess
 from pathlib import Path
 
 def main():
@@ -24,7 +24,8 @@ def main():
         if obj["id"]!=id or obj["bounds"]!=c["bounds"] or len(obj["places"])!=c["places"]:raise RuntimeError("Graph manifest mismatch: "+id)
         d=out/id;d.mkdir(exist_ok=True)
         shutil.copyfile(origin,d/"city.json.gz")
-        cache=args.map_cache/(id+".pmtiles")
+        bbox=",".join(str(x) for x in c["bounds"])
+        cache=args.map_cache/(id+"-"+hashlib.sha256(bbox.encode()).hexdigest()[:12]+".pmtiles")
         if not cache.is_file():
             tmp=cache.with_suffix(".partial.pmtiles")
             bbox=",".join(str(x) for x in c["bounds"])
@@ -33,15 +34,31 @@ def main():
             tmp.rename(cache)
         subprocess.run([str(args.pmtiles.resolve()),"verify",str(cache)],check=True)
         if cache.stat().st_size>64_000_000:raise RuntimeError("City map exceeds browser fallback size")
-        shutil.copyfile(cache,d/"base.pmtiles")
         c["map_size"]=cache.stat().st_size
+        c["map_sha256"]=hashlib.sha256(cache.read_bytes()).hexdigest()
+        c["map_file"]="base-"+c["map_sha256"][:16]+".pmtiles"
+        shutil.copyfile(cache,d/c["map_file"])
         print(f'{id}: graph {len(data)/1048576:.2f} MiB + map {cache.stat().st_size/1048576:.2f} MiB',flush=True)
     (out/"index.json").write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":")))
     shutil.copytree(args.assets,root/"dist"/"maps"/"assets",dirs_exist_ok=True)
     shutil.copyfile(root/"data-packs"/"LICENSE-DATA.md",out/"LICENSE-DATA.md")
     if not (root/"dist"/"maps"/"assets"/"sprites"/"v4"/"light.json").is_file():raise RuntimeError("Map sprite not installed")
-    (root/"dist"/".nojekyll").touch()
+    dist=root/"dist"
+    assets=dist/"maps"/"assets"
+    # Compress the map fonts/sprites into a single explicit offline download.
+    entries=[[p.relative_to(dist).as_posix(),base64.b64encode(p.read_bytes()).decode()] for p in sorted(assets.rglob("*")) if p.is_file() and p.suffix in {".pbf",".json",".png"}]
+    bundle=gzip.compress(json.dumps(entries,separators=(",",":")).encode(),compresslevel=9,mtime=0)
+    (assets/"offline.json.gz").write_bytes(bundle)
+    shell=sorted(p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file() and (p.relative_to(dist).parts[0] in {"assets","icons"} or p.name in {"index.html","favicon.svg","manifest.webmanifest"}))
+    sw=dist/"sw.js"
+    digest=hashlib.sha256()
+    for p in shell:digest.update(p.encode());digest.update((dist/p).read_bytes())
+    digest.update(sw.read_bytes());digest.update(bundle)
+    version=digest.hexdigest()[:20]
+    (dist/"offline-manifest.json").write_text(json.dumps({"version":version,"shell":shell,"asset_size":len(bundle),"asset_sha256":hashlib.sha256(bundle).hexdigest()},separators=(",",":")))
+    sw.write_text(sw.read_text().replace("__BUILD_VERSION__",version))
+    (dist/".nojekyll").touch()
     total=sum(p.stat().st_size for p in (root/"dist").rglob("*") if p.is_file())
-    if total>250_000_000:raise RuntimeError("Pages artifact exceeds compact edition budget")
+    if total>500_000_000:raise RuntimeError("Pages artifact exceeds compact edition budget")
     print(f"Pages deployed bytes: {total:,}")
 if __name__=="__main__":main()

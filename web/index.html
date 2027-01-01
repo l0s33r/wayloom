@@ -7,7 +7,7 @@
 <meta property="og:title" content="Wayloom — A city, one walk at a time">
 <meta property="og:description" content="Free, personal city walks. Discover sights, cafés, parks and culture at your own pace.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-180.png">
 <title>Wayloom — A city, one walk at a time</title>
 </head>
 <body>
@@ -25,7 +25,8 @@
 <div class="intro"><div class="eyebrow"><span class="status-dot"></span><span data-i="edition">YOUR CITY, YOUR PACE</span></div>
 <h1 data-i="headline">A city,<br>one walk at a time.</h1><p data-i="tagline">Start anywhere. Tell us what makes you curious. We’ll find a walk worth taking.</p></div>
 <div class="status" id="coverage" role="status" data-i="loading">Loading map data…</div>
-<div id="cityPicker" class="city-picker" hidden><label for="citySelect" class="label"><span class="number">00</span><span id="cityLabel">Choose a city</span></label><select id="citySelect" aria-describedby="cityHint"></select><p class="hint" id="cityHint"></p></div>
+<div id="cityPicker" class="city-picker" hidden><label for="citySelect" class="label"><span class="number">00</span><span id="cityLabel">Choose a city</span></label><input type="search" autocomplete="off" id="citySearch" class="city-search" aria-label="Filter cities" placeholder="Find a city…"><select id="citySelect" aria-describedby="cityHint"></select><p class="hint" id="cityHint"></p>
+<div id="offlinePanel" class="offline-panel" hidden><div class="offline-head"><span id="offlineState" role="status"></span><button id="offlineToggle" class="outline" type="button">Download city</button></div><p class="hint" id="offlineHint"></p><div class="offline-actions"><button id="installBtn" class="text-btn" type="button" hidden>Install app</button><button id="offlineClear" class="text-btn" type="button">Clear downloads</button></div></div></div>
 <form id="form">
 <div class="group">
 <label for="search" class="label"><span class="number">01</span><span data-i="start">Starting point</span></label>
@@ -45,6 +46,7 @@
 </div>
 <details class="group options" id="options"><summary><span class="number">04</span><span data-i="fine">Fine-tune your walk</span><span class="plus">+</span></summary>
 <label class="small-label" for="pace" data-i="pace">Walking pace</label><select id="pace"><option value="relaxed" data-i="relaxed">Relaxed</option><option value="normal" selected data-i="normal">Normal</option><option value="brisk" data-i="brisk">Brisk</option></select>
+<label class="small-label" for="maxStops" data-i="maxStops">Maximum stops</label><select id="maxStops"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option></select>
 <label class="toggle"><input id="loop" type="checkbox" checked><span data-i="loop">Return to starting point</span></label>
 <label class="toggle"><input id="freeOnly" type="checkbox"><span data-i="freeOnly">Only explicitly free places</span></label>
 <label class="toggle"><input id="accessible" type="checkbox"><span data-i="accessible">Wheelchair-aware route*</span></label>
@@ -61,7 +63,7 @@
 </section>
 </section>
 <section class="results" id="results" hidden aria-live="polite">
-<div class="results-header"><div><p class="eyebrow" data-i="routeKicker">YOUR WALK</p><h2 id="routeTitle" data-i="routeTitle">An afternoon well spent.</h2></div><div class="actions"><button id="saveRoute" class="outline" data-i="save">Save</button><button id="shareRoute" class="outline" data-i="share">Share settings</button><button id="exportRoute" class="outline">GPX</button><button id="printRoute" class="outline" data-i="print">Print</button></div></div>
+<div class="results-header"><div><p class="eyebrow" data-i="routeKicker">YOUR WALK</p><h2 id="routeTitle" data-i="routeTitle">An afternoon well spent.</h2></div><div class="actions"><button id="saveRoute" class="outline" data-i="save">Save</button><button id="copyWalk" class="outline" data-i="copyWalk">Copy itinerary</button><button id="shareRoute" class="outline" data-i="share">Share settings</button><button id="exportRoute" class="outline">GPX</button><button id="printRoute" class="outline" data-i="print">Print</button></div></div>
 <div class="metrics" id="metrics"></div>
 <div class="itinerary" id="itinerary"></div>
 <p class="result-note" data-i="resultNote">Walking times are estimates. Check opening hours, entry fees, crossings and local access signs before visiting.</p>

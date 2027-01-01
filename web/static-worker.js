@@ -124,7 +124,7 @@ if(typeof self!=='undefined'&&!self.document){self.onmessage=async({data})=>{con
   const response=await fetch(url.href,{credentials:'same-origin'});if(!response.ok)throw Error('Pack unavailable');
   let buf=await response.arrayBuffer();if(buf.byteLength>18000000)throw Error('Pack too large');
   const head=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
-  if(head[0]===31&&head[1]===139){const input=new Blob([buf]).stream();buf=await new Response(input.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+  if(head[0]===31&&head[1]===139){if(params.sha256&&crypto.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==params.sha256)throw Error('City pack checksum mismatch')}const input=new Blob([buf]).stream();buf=await new Response(input.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
   if(buf.byteLength>100000000)throw Error('Pack too large after decompression');
   const parsed=JSON.parse(new TextDecoder().decode(buf));graph=new Graph(parsed);city={...parsed,nodes:undefined,edges:undefined};self.postMessage({id,result:{places:city.places.length,nodes:graph.n,id:city.id}});return
  }
