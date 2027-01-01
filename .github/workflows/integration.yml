@@ -8,6 +8,7 @@ on:
       - "web/**"
       - "scripts/**"
       - "requirements*.txt"
+      - "tests/fixtures/**"
       - "package*.json"
       - ".github/workflows/integration.yml"
 permissions:
@@ -28,20 +29,28 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-engine.txt -r requirements-import.txt playwright==1.62.0
       - run: python -m playwright install --with-deps chromium
       - run: npm ci && npm run build
-      - name: Fetch and import real regional data
+      - name: Verify and import pinned real regional data
         run: |
-          curl --fail --location --retry 2 --max-time 120 https://download.geofabrik.de/europe/andorra-latest.osm.pbf -o data/andorra.osm.pbf
+          echo "de5fd75985a2a961d38c30a4ed8d0d72e2b9684a205bd8238e6ea7401d1088e6  tests/fixtures/andorra.osm.pbf" | sha256sum --check
+          cp tests/fixtures/andorra.osm.pbf data/andorra.osm.pbf
           python scripts/import_osm.py data/andorra.osm.pbf --out data/catalog.sqlite --coverage Andorra
           python scripts/build_graph.py data/andorra.osm.pbf --data data
           python scripts/smoke_real.py --city "Andorra la Vella"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/base.pmtiles
+            data/map-assets
+          key: wayloom-integration-map-v1-${{ hashFiles('tests/fixtures/andorra.osm.pbf', 'scripts/install-map-assets.sh') }}
       - name: Install local basemap and assets
         run: |
           mkdir -p /tmp/pmtiles
           curl --fail --location --retry 2 --max-time 60 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz -o /tmp/pmtiles/archive.tgz
           echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  /tmp/pmtiles/archive.tgz" | sha256sum --check
           tar -xzf /tmp/pmtiles/archive.tgz -C /tmp/pmtiles
-          /tmp/pmtiles/pmtiles extract https://latest.protomaps.com/v4.pmtiles data/base.pmtiles --bbox=1.35,42.4,1.8,42.7 --maxzoom=15 --download-threads=2
-          ./scripts/install-map-assets.sh
+          test -f data/base.pmtiles || /tmp/pmtiles/pmtiles extract https://latest.protomaps.com/v4.pmtiles data/base.pmtiles --bbox=1.35,42.4,1.8,42.7 --maxzoom=15 --download-threads=2
+          /tmp/pmtiles/pmtiles verify data/base.pmtiles
+          test -d data/map-assets || ./scripts/install-map-assets.sh
       - name: Desktop and mobile real-data UI
         run: |
           uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log >/tmp/wayloom.log 2>&1 &
