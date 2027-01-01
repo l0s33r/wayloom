@@ -26,6 +26,7 @@
 <h1 data-i="headline">A city,<br>one walk at a time.</h1><p data-i="tagline">Start anywhere. Tell us what makes you curious. We’ll find a walk worth taking.</p></div>
 <div class="status" id="coverage" role="status" data-i="loading">Loading map data…</div>
 <div id="cityPicker" class="city-picker" hidden><label for="citySelect" class="label"><span class="number">00</span><span id="cityLabel">Choose a city</span></label><input type="search" autocomplete="off" id="citySearch" class="city-search" aria-label="Filter cities" placeholder="Find a city…"><select id="citySelect" aria-describedby="cityHint"></select><p class="hint" id="cityHint"></p>
+<details id="worldPicker" class="world-picker"><summary data-i="worldSearch">Explore the world</summary><p id="worldInfo" class="hint" role="status"></p><label class="hint" for="worldCountry" data-i="worldCountry">Country or territory</label><select id="worldCountry"></select><label class="hint" for="worldQuery" data-i="worldCity">City / locality</label><input id="worldQuery" type="search" autocomplete="off" placeholder="Find a city…"><div id="worldResults" class="world-results"></div><p class="hint"><a href="https://www.geonames.org/" rel="noopener noreferrer" target="_blank">GeoNames · CC BY 4.0</a></p></details>
 <div id="offlinePanel" class="offline-panel" hidden><div class="offline-head"><span id="offlineState" role="status"></span><button id="offlineToggle" class="outline" type="button">Download city</button></div><p class="hint" id="offlineHint"></p><div class="offline-actions"><button id="installBtn" class="text-btn" type="button" hidden>Install app</button><button id="offlineClear" class="text-btn" type="button">Clear downloads</button></div></div></div>
 <form id="form">
 <div class="group">
@@ -64,6 +65,7 @@
 </section>
 <section class="results" id="results" hidden aria-live="polite">
 <div class="results-header"><div><p class="eyebrow" data-i="routeKicker">YOUR WALK</p><h2 id="routeTitle" data-i="routeTitle">An afternoon well spent.</h2></div><div class="actions"><button id="saveRoute" class="outline" data-i="save">Save</button><button id="copyWalk" class="outline" data-i="copyWalk">Copy itinerary</button><button id="shareRoute" class="outline" data-i="share">Share settings</button><button id="exportRoute" class="outline">GPX</button><button id="printRoute" class="outline" data-i="print">Print</button></div></div>
+<section id="routeOptions" class="route-options" hidden aria-label="Route alternatives"><h3 id="routeOptionsTitle" data-i="routeOptions">Choose your walk</h3><p id="routeOptionsHint" class="hint"></p><div id="routeChoices" class="route-choices"></div></section>
 <div class="metrics" id="metrics"></div>
 <div class="itinerary" id="itinerary"></div>
 <p class="result-note" data-i="resultNote">Walking times are estimates. Check opening hours, entry fees, crossings and local access signs before visiting.</p>

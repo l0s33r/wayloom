@@ -10,6 +10,8 @@ on:
       - "package*.json"
       - "vite.config.js"
       - "scripts/build_pages.py"
+      - "scripts/build_world_catalog.py"
+      - "scripts/refresh_world_catalog.sh"
       - "scripts/install-map-assets.sh"
       - "scripts/pages_test_server.py"
       - "tests/static-routing.test.js"
@@ -23,6 +25,8 @@ on:
       - "package*.json"
       - "vite.config.js"
       - "scripts/build_pages.py"
+      - "scripts/build_world_catalog.py"
+      - "scripts/refresh_world_catalog.sh"
       - "scripts/install-map-assets.sh"
       - "scripts/pages_test_server.py"
       - "tests/static-routing.test.js"
@@ -51,6 +55,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
+      - run: ./scripts/refresh_world_catalog.sh
       - run: npm ci && node --test tests/static-routing.test.js && npm run build:pages
       - uses: actions/cache@v4
         with:

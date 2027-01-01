@@ -1,8 +1,8 @@
 # Lightweight GitHub Pages edition
 
-The Pages edition runs without a backend, account or external map/routing API. Choose an installed city; only that city's compressed open pedestrian graph and place list are fetched, and the basemap is served as a local PMTiles archive. Routes and searches are computed by a dedicated Web Worker on the user's device. GPX, saved walks, language selection and shared settings remain available. No fabricated route segments or automatic cross-city routing are used.
+The Pages edition runs without a backend, account or external map/routing API. It calculates up to four distinct itineraries with different stop sets for the same preferences, rather than replaying preset walks. Choose an installed city; only that city's compressed open pedestrian graph and place list are fetched, and the basemap is served as a local PMTiles archive. Routes and searches are computed by a dedicated Web Worker on the user's device. GPX, saved walks, language selection and shared settings remain available. No fabricated route segments or automatic cross-city routing are used.
 
-See [the live catalog source](../pages-cities.json) for exact installed city centres, geographic bounds, time zones, graph checksums and dates, and [data licensing](../data-packs/LICENSE-DATA.md). Coverage is bounded and never silently expanded with fabricated geometry. Only the selected graph and required map byte ranges are fetched online. On hosts without ranges, the bounded archive is fetched whole. The total repository/Pages artifact is not the end user's download size.
+See [the live catalog source](../pages-cities.json) for exact installed city centres, geographic bounds, time zones, graph checksums and dates, and [data licensing](../data-packs/LICENSE-DATA.md). Coverage is bounded to the 16 installed centres and never silently expanded with fabricated geometry. The separately generated GeoNames world directory is country-sharded; it indicates whether a selected place can actually be routed in the current edition. [World server](world.md) prepares additional city data on request. Only the selected graph and required map byte ranges are fetched online. On hosts without ranges, the bounded archive is fetched whole. The total repository/Pages artifact is not the end user's download size.
 
 ## Offline and installation
 
@@ -33,6 +33,7 @@ For providers other than BBBike, set `pbf` (local filename only) and `source` (H
 ## Build and publish
 
 ```sh
+./scripts/refresh_world_catalog.sh
 npm ci
 node --test tests/static-routing.test.js
 npm run build:pages

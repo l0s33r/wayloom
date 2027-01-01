@@ -1,0 +1,6 @@
+GeoNames geographical database · https://www.geonames.org/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Derived by Wayloom from cities500.txt and countryInfo.txt (country-sharded, reduced fields, rounded coordinates, selected Cyrillic aliases).
+Country and territory labels follow the data source; coverage and names are not a political statement.
+A city search result is not evidence of available walking graph coverage.

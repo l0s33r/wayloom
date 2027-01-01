@@ -51,19 +51,26 @@ class Valhalla:
 
     def matrix(self,points,speed,accessible=False):
         locations=self.locations(points)
-        raw=self.call("sources_to_targets",{"sources":locations,"targets":locations,"costing":"pedestrian",
-                                 "costing_options":self.options(speed,accessible),"units":"kilometers","verbose":True})
-        data=raw.get("sources_to_targets")
         n=len(points)
-        if not isinstance(data,list) or len(data)!=n: raise RoutingError("Invalid route matrix")
+        # Valhalla's pedestrian matrix defaults to 225 location pairs.
+        # Split sources into rows against the same ordered destination list;
+        # no setup changes are needed for existing installations.
+        if not 1<=n<=25:raise RoutingError("Invalid matrix size")
+        rows_per_request=max(1,225//n)
         result=[]
-        for row in data:
-            if not isinstance(row,list) or len(row)!=n: raise RoutingError("Incomplete route matrix")
-            rr=[]
-            for e in row:
-                t=e.get("time")
-                rr.append(float(t) if isinstance(t,(int,float)) and math.isfinite(t) and t>=0 else math.inf)
-            result.append(rr)
+        for offset in range(0,n,rows_per_request):
+            sources=locations[offset:offset+rows_per_request]
+            raw=self.call("sources_to_targets",{"sources":sources,"targets":locations,"costing":"pedestrian",
+                                     "costing_options":self.options(speed,accessible),"units":"kilometers","verbose":True})
+            data=raw.get("sources_to_targets")
+            if not isinstance(data,list) or len(data)!=len(sources): raise RoutingError("Invalid route matrix")
+            for row in data:
+                if not isinstance(row,list) or len(row)!=n: raise RoutingError("Incomplete route matrix")
+                rr=[]
+                for entry in row:
+                    t=entry.get("time")
+                    rr.append(float(t) if isinstance(t,(int,float)) and math.isfinite(t) and t>=0 else math.inf)
+                result.append(rr)
         return result
 
     def route(self,points,speed,accessible=False,lang="en"):

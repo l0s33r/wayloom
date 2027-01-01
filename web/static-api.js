@@ -10,7 +10,15 @@ function createWorker(){
  worker.onerror=()=>{if(active===ctx)active=null;stop(ctx)};return ctx;
 }
 function call(ctx,action,params,timeout=30000){return new Promise((resolve,reject)=>{if(!ctx){reject(error('City data not loaded'));return}const id=++serial;const timer=setTimeout(()=>{ctx.waiting.delete(id);reject(error('City processing timed out'));if(active===ctx)active=null;stop(ctx)},timeout);ctx.waiting.set(id,{resolve,reject,timer});ctx.worker.postMessage({id,action,params})})}
-export async function listCities(){if(catalog)return catalog;const r=await fetch(new URL('packs/index.json',root),{cache:'no-cache'});if(!r.ok)throw error('No city catalog');const obj=await r.json();if(!Array.isArray(obj.cities)||!obj.cities.length)throw error('No cities installed');catalog=obj.cities.filter(c=>/^[a-z0-9-]+$/.test(c.id)&&Array.isArray(c.bounds)&&c.bounds.length===4&&/^[a-f0-9]{64}$/.test(c.sha256));if(!catalog.length)throw error('No cities installed');return catalog}
+const metadataOK=c=>c&&/^[a-z0-9-]+$/.test(c.id)&&Array.isArray(c.bounds)&&c.bounds.length===4&&c.bounds.every(Number.isFinite)&&/^[a-f0-9]{64}$/.test(c.sha256)&&Array.isArray(c.center)&&c.center.length===2&&c.center.every(Number.isFinite)&&typeof c.name==='string'&&typeof c.name_ru==='string';
+export function registerCity(c){
+ if(!catalog||!metadataOK(c)||!/^g-[a-z]{2}-\d+$/.test(c.id))throw error('Invalid world pack');
+ const i=catalog.findIndex(x=>x.id===c.id);if(i<0)catalog.push(c);else catalog[i]=c;
+ try{localStorage.setItem('wayloom-world-packs',JSON.stringify(catalog.filter(x=>/^g-[a-z]{2}-\d+$/.test(x.id)).slice(-12)))}catch{}
+}
+export async function listCities(){if(catalog)return catalog;const r=await fetch(new URL('packs/index.json',root),{cache:'no-cache'});if(!r.ok)throw error('No city catalog');const obj=await r.json();if(!Array.isArray(obj.cities)||!obj.cities.length)throw error('No cities installed');catalog=obj.cities.filter(c=>/^[a-z0-9-]+$/.test(c.id)&&Array.isArray(c.bounds)&&c.bounds.length===4&&/^[a-f0-9]{64}$/.test(c.sha256));if(!catalog.length)throw error('No cities installed');
+ try{const saved=JSON.parse(localStorage.getItem('wayloom-world-packs')||'[]');if(Array.isArray(saved))for(const c of saved.slice(-12))if(metadataOK(c)&&/^g-[a-z]{2}-\d+$/.test(c.id)&&!catalog.some(x=>x.id===c.id))catalog.push(c)}catch{}
+ return catalog}
 export async function loadCity(id){
  const cities=await listCities();let next=cities.find(c=>c.id===id)||cities[0];
  if(!navigator.onLine&&!(await isReady(next))){for(const c of cities)if(await isReady(c)){next=c;break}}

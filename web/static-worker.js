@@ -74,23 +74,48 @@ export function searchPlaces(places,q,lang,lat,lon){
   .sort((a,b)=>{if(Number.isFinite(lat)&&Number.isFinite(lon))return distance([lat,lon],[a.lat,a.lon])-distance([lat,lon],[b.lat,b.lon]);return(a.category==='city'?-1:0)-(b.category==='city'?-1:0)||normalize(a.name).length-normalize(b.name).length})
   .slice(0,12);
 }
-export function choose(points,matrix,start,minutes,loop,maxStops){
- let best={path:[],elapsed:0,score:0,counts:[]},beam=[best];const limit=minutes*60;
+// Reject reordered duplicates, subsets, and near-identical stop combinations.
+function distinct(path,previous){
+ const ids=new Set(path);
+ return previous.every(other=>{
+  const shared=other.filter(i=>ids.has(i)).length;
+  const difference=Math.max(1,Math.ceil(Math.min(path.length,other.length)*.3));
+  return path.length-shared>=difference&&other.length-shared>=difference;
+ });
+}
+const MAX_ALTERNATIVES=3, BEAM_WIDTH=72;
+const rank=(a,b)=>b.priority-a.priority||b.score-a.score||a.elapsed-b.elapsed;
+// Re-run a bounded beam with a soft reuse penalty after each accepted itinerary.
+// Keep journeys with different last stops alive, since time windows and directed
+// pedestrian edges can make two orders of the same set behave differently.
+export function choosePaths(points,matrix,start,minutes,loop,maxStops,previous=[],limit=8){
+ let beam=[{path:[],elapsed:0,score:0,priority:0,counts:[]}];
+ const totalBudget=minutes*60,used=new Map(),eligible=new Map();
+ for(const path of previous)for(const i of path)used.set(i,(used.get(i)||0)+1);
  for(let step=0;step<maxStops;step++){
-  let next=[];
+  const next=new Map();
   for(const state of beam){const from=state.path.at(-1)??0;
    for(let j=1;j<points.length;j++){if(state.path.includes(j))continue;const p=points[j],travel=matrix[from][j],back=loop?matrix[j][0]:0;if(!Number.isFinite(travel+back))continue;
-    const arrival=state.elapsed+Math.ceil(travel),finish=arrival+STAY[p.category]*60;if(finish+back>limit)continue;
+    const arrival=state.elapsed+Math.ceil(travel),finish=arrival+STAY[p.category]*60;if(finish+Math.ceil(back)>totalBudget)continue;
     const status=openingStatus(p.hours,start+arrival*1000,STAY[p.category]);if(status==='closed')continue;
-    const count=state.counts.filter(c=>c===p.category).length;
-    const score=state.score+(p.score||1)+(count===0?.7:-.35*count)+(status==='open'?.2:-.12);
-    const candidate={path:[...state.path,j],elapsed:finish,score,counts:[...state.counts,p.category]};
-    next.push(candidate);if(score>best.score||(score===best.score&&finish<best.elapsed))best=candidate;
+    const count=state.counts.filter(c=>c===p.category).length,value=(p.score||1)+(count===0?.7:-.35*count)+(status==='open'?.2:-.12);
+    const candidate={path:[...state.path,j],elapsed:finish,score:state.score+value,priority:state.priority+value-.85*(used.get(j)||0),counts:[...state.counts,p.category]};
+    const signature=[...candidate.path].sort((a,b)=>a-b).join(',');
+    const stateKey=signature+':'+j,old=next.get(stateKey);
+    if(!old||rank(candidate,old)<0)next.set(stateKey,candidate);
+    if(distinct(candidate.path,previous)){
+     const current=eligible.get(signature);
+     if(!current||rank(candidate,current)<0)eligible.set(signature,candidate);
+    }
    }
   }
-  if(!next.length)break;next.sort((a,b)=>b.score-a.score||a.elapsed-b.elapsed);beam=next.slice(0,70);
+  if(!next.size)break;
+  beam=[...next.values()].sort(rank).slice(0,BEAM_WIDTH);
  }
- return best.path;
+ return [...eligible.values()].sort(rank).slice(0,limit).map(s=>s.path);
+}
+export function choose(points,matrix,start,minutes,loop,maxStops){
+ return choosePaths(points,matrix,start,minutes,loop,maxStops,[],1)[0]||[];
 }
 const fmt=t=>new Date(t).toISOString().slice(0,16);
 export function createPlan(pack,graph,req){
@@ -110,22 +135,61 @@ export function createPlan(pack,graph,req){
   const d=distance([lat,lon],[p.lat,p.lon]);if(d<20||d>radius)continue;
   byCat[p.category].push({...p,name:p['name_'+lang]||p.name,score:1+Math.min(p.prominence||0,3)*.35-d/radius*.35,d});
  }
+ // Mix top-ranked POIs with nearby distinct neighborhoods instead of
+ // overwhelming the matrix with branches clustered around a single street.
+ const cap=24;
  for(const values of Object.values(byCat))values.sort((a,b)=>b.score-a.score||a.d-b.d);
  const points=[{lat,lon,node:origin}],nodesSeen=new Set([origin]),names=new Set();
- for(let i=0;i<70&&points.length<14;i++){for(const key of categories){const p=byCat[key][i];if(!p)continue;const name=normalize(p.name),node=graph.snap([p.lat,p.lon],accessible,180,component);if(node<0||nodesSeen.has(node)||names.has(name))continue;nodesSeen.add(node);names.add(name);points.push({...p,node});if(points.length>=14)break}}
+ const selected=Object.fromEntries(categories.map(c=>[c,[]]));
+ const pools=Object.fromEntries(categories.map(c=>[c,byCat[c].slice(0,70)]));
+ for(let i=0;i<70&&points.length<=cap;i++){
+  let remaining=false;
+  for(const key of categories){
+   const pool=pools[key], chosen=selected[key];
+   if(!pool.length)continue;remaining=true;
+   const spread=p=>p.score-(chosen.length?.32*Math.max(0,1-Math.min(...chosen.map(q=>distance([p.lat,p.lon],[q.lat,q.lon])))/350):0);
+   let best=0,bestScore=spread(pool[0]);
+   for(let k=1;k<pool.length;k++){const value=spread(pool[k]);if(value>bestScore){best=k;bestScore=value}}
+   const [p]=pool.splice(best,1);
+   const name=normalize(p.name),node=graph.snap([p.lat,p.lon],accessible,180,component);
+   if(node<0||nodesSeen.has(node)||names.has(name))continue;
+   nodesSeen.add(node);names.add(name);selected[key].push(p);points.push({...p,node});
+   if(points.length>cap)break;
+  }
+  if(!remaining)break;
+ }
  if(points.length<2)throw Error('noRoute');
  const ids=points.map(p=>p.node);const matrix=ids.map(src=>{const r=graph.paths(src,ids,speed,accessible,minutes*60);return ids.map(id=>r.found.get(id)??Infinity)});
- const path=choose(points,matrix,start,minutes,loop,Math.min(9,req.max_stops||7));if(!path.length)throw Error('noRoute');
- const sequence=[0,...path,...(loop?[0]:[])],legs=[],geometry=[],stops=[];let total=0,km=0,walking=0;
- for(let i=1;i<sequence.length;i++){
-  const leg=graph.leg(points[sequence[i-1]].node,points[sequence[i]].node,speed,accessible,minutes*60);if(!leg)throw Error('noRoute');
-  legs.push(leg);walking+=leg.seconds;total+=Math.ceil(leg.seconds);km+=leg.km;geometry.push(...(geometry.length?leg.geometry.slice(1):leg.geometry));
-  if(sequence[i]!==0){const p=points[sequence[i]],stay=STAY[p.category],arrival=start+total*1000,status=openingStatus(p.hours,arrival,stay);if(status==='closed')throw Error('noRoute');
-   stops.push({id:p.osm_id,name:p.name,category:p.category,lat:p.lat,lon:p.lon,arrival:fmt(arrival),stay,walk_minutes:Math.ceil(leg.seconds/60),distance_km:Math.round(leg.km*100)/100,hours:p.hours,hours_status:status,fee:p.fee||'unknown',wheelchair:p.wheelchair||'unknown',detail:p.detail});total+=stay*60;
+ const maxStops=Math.max(1,Math.min(9,Number.isInteger(req.max_stops)?req.max_stops:7));
+ const legCache=new Map();
+ const getLeg=(a,b)=>{
+  const key=a+':'+b;
+  if(!legCache.has(key))legCache.set(key,graph.leg(points[a].node,points[b].node,speed,accessible,minutes*60));
+  return legCache.get(key);
+ };
+ const render=path=>{
+  const sequence=[0,...path,...(loop?[0]:[])],legs=[],geometry=[],stops=[];let total=0,km=0,walking=0;
+  for(let i=1;i<sequence.length;i++){
+   const leg=getLeg(sequence[i-1],sequence[i]);if(!leg)return null;
+   legs.push(leg);walking+=leg.seconds;total+=Math.ceil(leg.seconds);km+=leg.km;geometry.push(...(geometry.length?leg.geometry.slice(1):leg.geometry));
+   if(sequence[i]!==0){const p=points[sequence[i]],stay=STAY[p.category],arrival=start+total*1000,status=openingStatus(p.hours,arrival,stay);if(status==='closed')return null;
+    stops.push({id:p.osm_id,name:p.name,category:p.category,lat:p.lat,lon:p.lon,arrival:fmt(arrival),stay,walk_minutes:Math.ceil(leg.seconds/60),distance_km:Math.round(leg.km*100)/100,hours:p.hours,hours_status:status,fee:p.fee||'unknown',wheelchair:p.wheelchair||'unknown',detail:p.detail});total+=stay*60;
+   }
   }
+  if(total>minutes*60||geometry.length<2||!stops.length)return null;
+  return {stops,geometry,distance_km:Math.round(km*100)/100,walk_minutes:Math.ceil(walking/60),total_minutes:Math.ceil(total/60),end:fmt(start+total*1000),round_trip:loop,return_minutes:loop?Math.ceil(legs.at(-1).seconds/60):0,budget_minutes:minutes,start:{lat:mappedStart[0],lon:mappedStart[1]},requested_start:{lat,lon},snap_distance_m:snapDistance,local_graph:true};
+ };
+ const paths=[],routes=[];
+ while(routes.length<=MAX_ALTERNATIVES){
+  let accepted=false;
+  for(const path of choosePaths(points,matrix,start,minutes,loop,maxStops,paths)){
+   const route=render(path);if(!route)continue;
+   routes.push(route);paths.push(path);accepted=true;break;
+  }
+  if(!accepted)break;
  }
- if(total>minutes*60||geometry.length<2)throw Error('noRoute');
- return {stops,geometry,distance_km:Math.round(km*100)/100,walk_minutes:Math.ceil(walking/60),total_minutes:Math.ceil(total/60),end:fmt(start+total*1000),round_trip:loop,return_minutes:loop?Math.ceil(legs.at(-1).seconds/60):0,budget_minutes:minutes,start:{lat:mappedStart[0],lon:mappedStart[1]},requested_start:{lat,lon},snap_distance_m:snapDistance,local_graph:true};
+ if(!routes.length)throw Error('noRoute');
+ return {...routes[0],alternatives:routes.slice(1)};
 }
 let city=null,graph=null;
 if(typeof self!=='undefined'&&!self.document){self.onmessage=async({data})=>{const {id,action,params}=data;try{

@@ -21,6 +21,11 @@ with sync_playwright() as p:
         page.locator("#buildBtn").click()
         page.locator("#results:not([hidden])").wait_for(timeout=15000)
         assert page.locator(".stop-num").count()>=2
+        assert page.locator("#routeChoices button").count()==4
+        primary=page.locator("#itinerary h3").all_text_contents()
+        page.locator("#routeChoices button").nth(1).click()
+        assert page.locator("#routeChoices button").nth(1).get_attribute("aria-pressed")=="true"
+        assert set(page.locator("#itinerary h3").all_text_contents())!=set(primary)
         page.locator(".marker").first.wait_for(timeout=15000)
         assert page.locator(".marker").count()>=3
         assert page.locator("body").evaluate("(el)=>el.scrollWidth <= window.innerWidth+2")
@@ -80,6 +85,18 @@ with sync_playwright() as p:
             page.locator("#results:not([hidden])").wait_for(timeout=30000)
             assert page.locator(".stop-num").count()>=2
             page.screenshot(path="test-results/pages-istanbul.png",full_page=True)
+            page.locator("#worldPicker summary").click()
+            page.locator("#worldCountry option[value=JP]").wait_for(state="attached",timeout=20000)
+            page.locator("#worldCountry").select_option("JP")
+            page.locator("#worldQuery").fill("Tokyo")
+            page.wait_for_function("Array.from(document.querySelectorAll('#worldResults button')).some(x=>!x.disabled && (x.innerText.includes('Токио')||x.innerText.includes('Tokyo')))",timeout=20000)
+            page.locator("#worldResults button:not([disabled])").first.click()
+            page.wait_for_function("document.querySelector('#citySelect').value==='tokyo' && !document.querySelector('#citySelect').disabled",timeout=60000)
+            page.locator("#map[data-basemap-rendered=true]").wait_for(timeout=60000)
+            page.locator("#departure").fill("2027-01-02T10:00")
+            page.locator("#buildBtn").click()
+            page.locator("#results:not([hidden])").wait_for(timeout=30000)
+            assert page.locator("#routeChoices button").count()==4
             assert not errors,errors
             assert not any("/api/" in u or (u.startswith(("http://","https://")) and not u.startswith(base)) for u in requests),requests
         print(viewport,"PASS",page.locator("#metrics").inner_text().replace("\n"," | "))

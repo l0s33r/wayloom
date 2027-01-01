@@ -250,6 +250,156 @@
       "sha256": "c87a50e298bdee1bba3efffbeac65ad6ead680d725c9885ffe924a16c4fff63f",
       "places": 5673,
       "nodes": 159597
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo centre",
+      "name_ru": "Токио, центр",
+      "center": [
+        35.68124,
+        139.76712
+      ],
+      "bounds": [
+        139.72,
+        35.64,
+        139.82,
+        35.72
+      ],
+      "country": "Japan",
+      "country_ru": "Япония",
+      "timezone": "Asia/Tokyo",
+      "source": "https://download.bbbike.org/osm/bbbike/Tokyo/",
+      "built_at": "2027-01-01T20:57:41.680141+00:00",
+      "license": "ODbL-1.0",
+      "size": 2700840,
+      "sha256": "b6e05bb5a7ca969463693f3efb8661afe9bf4de8fbc68f98ca003651aa9d2b51",
+      "places": 15652,
+      "nodes": 157844
+    },
+    {
+      "id": "new-york",
+      "name": "New York centre",
+      "name_ru": "Нью-Йорк, центр",
+      "center": [
+        40.7306,
+        -73.9972
+      ],
+      "bounds": [
+        -74.021,
+        40.68,
+        -73.945,
+        40.78
+      ],
+      "country": "United States",
+      "country_ru": "США",
+      "timezone": "America/New_York",
+      "source": "https://download.bbbike.org/osm/bbbike/NewYork/",
+      "built_at": "2027-01-01T20:58:24.983181+00:00",
+      "license": "ODbL-1.0",
+      "size": 2203766,
+      "sha256": "d412be36a67ad42ee017b6c87785810b032e5401c6f3ab8856e2d2ce5e3dafc8",
+      "places": 10053,
+      "nodes": 136632
+    },
+    {
+      "id": "singapore",
+      "name": "Singapore centre",
+      "name_ru": "Сингапур, центр",
+      "center": [
+        1.2868,
+        103.8534
+      ],
+      "bounds": [
+        103.8,
+        1.25,
+        103.9,
+        1.33
+      ],
+      "country": "Singapore",
+      "country_ru": "Сингапур",
+      "timezone": "Asia/Singapore",
+      "source": "https://download.bbbike.org/osm/bbbike/Singapore/",
+      "built_at": "2027-01-01T20:58:12.612217+00:00",
+      "license": "ODbL-1.0",
+      "size": 1513512,
+      "sha256": "91fd600bff06104dfd1e031798741e2ff491ee8ecbc3fe3ad619f282b6b3ed5a",
+      "places": 5887,
+      "nodes": 101484
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney centre",
+      "name_ru": "Сидней, центр",
+      "center": [
+        -33.869,
+        151.207
+      ],
+      "bounds": [
+        151.16,
+        -33.92,
+        151.25,
+        -33.83
+      ],
+      "country": "Australia",
+      "country_ru": "Австралия",
+      "timezone": "Australia/Sydney",
+      "source": "https://download.bbbike.org/osm/bbbike/Sydney/",
+      "built_at": "2027-01-01T20:59:07.953632+00:00",
+      "license": "ODbL-1.0",
+      "size": 1718609,
+      "sha256": "9d26f9fe4d0a6dcdbec7cd52a59a3ca2490d8c9e54c83b3c4ee2dc700ef9a536",
+      "places": 5482,
+      "nodes": 117586
+    },
+    {
+      "id": "buenos-aires",
+      "name": "Buenos Aires centre",
+      "name_ru": "Буэнос-Айрес, центр",
+      "center": [
+        -34.6037,
+        -58.3816
+      ],
+      "bounds": [
+        -58.44,
+        -34.65,
+        -58.34,
+        -34.565
+      ],
+      "country": "Argentina",
+      "country_ru": "Аргентина",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "source": "https://download.bbbike.org/osm/bbbike/BuenosAires/",
+      "built_at": "2027-01-01T20:58:57.184709+00:00",
+      "license": "ODbL-1.0",
+      "size": 866592,
+      "sha256": "70bdbb52aacdc6d5f598af2648cfb609fb542772ab27f6a08aa37fc8104336c1",
+      "places": 5748,
+      "nodes": 50799
+    },
+    {
+      "id": "cape-town",
+      "name": "Cape Town centre",
+      "name_ru": "Кейптаун, центр",
+      "center": [
+        -33.9249,
+        18.4236
+      ],
+      "bounds": [
+        18.36,
+        -33.98,
+        18.48,
+        -33.88
+      ],
+      "country": "South Africa",
+      "country_ru": "ЮАР",
+      "timezone": "Africa/Johannesburg",
+      "source": "https://download.bbbike.org/osm/bbbike/CapeTown/",
+      "built_at": "2027-01-01T20:59:26.361445+00:00",
+      "license": "ODbL-1.0",
+      "size": 919205,
+      "sha256": "6ae39c75b97fc80db5a24f3a71ad41f7933017e90cebdc4a1b0ce73f0383e97b",
+      "places": 1165,
+      "nodes": 70607
     }
   ]
 }

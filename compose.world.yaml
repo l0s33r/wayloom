@@ -1,0 +1,22 @@
+services:
+  atlas:
+    build:
+      context: .
+      dockerfile: Dockerfile.world
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - world-cache:/var/lib/wayloom/cache
+    environment:
+      WAYLOOM_WORLD_GOB: ${WAYLOOM_WORLD_GOB:-https://download.openplanetdata.com/osm/planet/gob/v1/planet-latest.osm.gob}
+      WAYLOOM_WORLD_MAP: ${WAYLOOM_WORLD_MAP:-https://latest.protomaps.com/v4.pmtiles}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 2g
+volumes:
+  world-cache:

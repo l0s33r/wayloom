@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
+import {Graph,createPlan} from '../web/static-worker.js';
+const dir=process.argv[2],meta=JSON.parse(await fs.readFile(dir+'/meta.json'));
+const pack=JSON.parse(gunzipSync(await fs.readFile(dir+'/city.json.gz')));
+const graph=new Graph(pack);
+const plan=createPlan(pack,graph,{lat:meta.center[0],lon:meta.center[1],minutes:180,start:'2027-01-02T10:00',round_trip:true,pace:'normal',lang:'en',categories:['sights','coffee','parks','culture'],max_stops:7});
+assert.ok(plan.stops.length>0&&plan.geometry.length>2&&plan.total_minutes<=180);
+assert.ok(plan.alternatives.every(x=>x.geometry.length>2&&x.total_minutes<=180));
+console.log(meta.name,meta.nodes,'nodes',meta.places,'places',1+plan.alternatives.length,'valid walks');

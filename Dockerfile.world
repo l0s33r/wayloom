@@ -1,0 +1,30 @@
+FROM node:24-bookworm-slim AS web
+WORKDIR /src
+COPY package.json package-lock.json vite.config.js ./
+RUN npm ci --no-audit --no-fund
+COPY web ./web
+COPY scripts/build_world_catalog.py scripts/refresh_world_catalog.sh ./scripts/
+RUN apt-get update && apt-get install -y --no-install-recommends python3 curl ca-certificates && rm -rf /var/lib/apt/lists/* && ln -sf /usr/bin/python3 /usr/local/bin/python && ./scripts/refresh_world_catalog.sh && npm run build:pages
+
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 WAYLOOM_WORLD_CACHE=/var/lib/wayloom/cache
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip libstdc++6 libssl3 libzstd1 zlib1g util-linux && rm -rf /var/lib/apt/lists/*
+RUN set -eux; test "$(uname -m)" = x86_64; mkdir -p /tmp/tools; cd /tmp/tools; \
+    curl -fsSL --max-time 90 https://github.com/clarisma/geodesk-gol/releases/download/v2.5.6/gol-2.5.6-linux.zip -o gol.zip; \
+    echo 'e72cc5ee8ac2d82df46b20889e1ab9eda0553686eca402961cb9100f3972ad12  gol.zip' | sha256sum -c; unzip -q gol.zip gol; install gol /usr/local/bin/gol; \
+    curl -fsSL --max-time 90 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz -o pmtiles.tgz; \
+    echo '3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pmtiles.tgz' | sha256sum -c; tar -xzf pmtiles.tgz; install pmtiles /usr/local/bin/pmtiles; rm -rf /tmp/tools
+COPY requirements.txt requirements-import.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-import.txt
+COPY app ./app
+COPY scripts ./scripts
+COPY data-packs ./data-packs
+COPY pages-cities.json ./
+COPY --from=web /src/dist ./dist
+RUN ./scripts/install-map-assets.sh && python scripts/build_pages.py --pmtiles /usr/local/bin/pmtiles && rm -rf data/map-assets data/pages-cache data-packs && \
+    useradd --uid 10001 --system --no-create-home --shell /usr/sbin/nologin wayloom && mkdir -p /var/lib/wayloom/cache && chown -R 10001:10001 /var/lib/wayloom
+USER 10001:10001
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=4s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/wayloom/health', timeout=2)" || exit 1
+CMD ["uvicorn","app.world:app","--host","0.0.0.0","--port","8000","--no-access-log","--no-proxy-headers"]

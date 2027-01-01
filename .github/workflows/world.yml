@@ -1,0 +1,52 @@
+name: World pack integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_world_pack.py"
+      - "app/world.py"
+      - ".github/workflows/world.yml"
+permissions:
+  contents: read
+concurrency:
+  group: wayloom-world-test
+  cancel-in-progress: false
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: pip install -r requirements.txt -r requirements-import.txt
+      - name: Install pinned extract tools
+        run: |
+          mkdir -p /tmp/world-tools
+          cd /tmp/world-tools
+          curl -fsSL --max-time 60 https://github.com/clarisma/geodesk-gol/releases/download/v2.5.6/gol-2.5.6-linux.zip -o gol.zip
+          echo 'e72cc5ee8ac2d82df46b20889e1ab9eda0553686eca402961cb9100f3972ad12  gol.zip' | sha256sum -c
+          unzip -q gol.zip gol
+          curl -fsSL --max-time 60 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz -o pmtiles.tgz
+          echo '3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pmtiles.tgz' | sha256sum -c
+          tar -xzf pmtiles.tgz
+      - name: Validate exact-node extraction and browser routing on pinned real OSM data
+        run: |
+          GOL=/tmp/world-tools/gol
+          PM=/tmp/world-tools/pmtiles
+          mkdir -p /tmp/fixture
+          "$GOL" build /tmp/fixture/andorra tests/fixtures/andorra.osm.pbf --waynode-ids
+          "$GOL" save /tmp/fixture/andorra /tmp/fixture/andorra.gob --waynode-ids
+          echo '{"id":"g-ad-3041563","name":"Andorra la Vella","name_ru":"Андорра-ла-Велья","center":[42.50779,1.52109],"timezone":"Europe/Andorra","country":"Andorra","country_ru":"Андорра"}' >/tmp/city.json
+          python scripts/build_world_pack.py /tmp/city.json --out /tmp/fixture/pack --gol "$GOL" --pmtiles "$PM" --gob /tmp/fixture/andorra.gob
+          node tests/world-pack-smoke.mjs /tmp/fixture/pack
+      - name: Verify cold range-read world pack in a city not shipped with Pages
+        run: |
+          echo '{"id":"g-is-3413829","name":"Reykjavik","name_ru":"Рейкьявик","center":[64.14598,-21.94224],"timezone":"Atlantic/Reykjavik","country":"Iceland","country_ru":"Исландия"}' >/tmp/remote.json
+          python scripts/build_world_pack.py /tmp/remote.json --out /tmp/fixture/remote --gol /tmp/world-tools/gol --pmtiles /tmp/world-tools/pmtiles
+          node tests/world-pack-smoke.mjs /tmp/fixture/remote

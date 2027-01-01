@@ -20,7 +20,7 @@ A free, self-hosted walking atlas that makes city exploration feel personal.
          walks, not wishlists.
 ```
 
-Wayloom takes a starting point, interests, local departure time and available minutes. It finds real OpenStreetMap places, computes actual pedestrian paths on a locally hosted Valhalla graph, and builds a diverse itinerary that fits the time budget. No LLM-generated attractions, invented reviews or subscription walls.
+Wayloom takes a starting point, interests, local departure time and available minutes. It finds real OpenStreetMap places, computes actual pedestrian paths on a locally hosted Valhalla graph, and compares feasible, distinct itineraries that fit the time budget (up to four choices). No LLM-generated attractions, invented reviews or subscription walls.
 
 [![CI](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/ci.yml) [![Real-data integration](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml/badge.svg)](https://github.com/l0s33r/wayloom/actions/workflows/integration.yml)
 
@@ -37,17 +37,17 @@ A verified route from the [desktop and mobile integration test](https://github.c
 
 ## Lightweight static edition
 
-**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation, account or server required. Find a city by name or country (English/Russian), choose a starting point, and build a real walk on a local pedestrian graph. 10 city centres are available: Saratov, Moscow, Andorra la Vella, Saint Petersburg, Istanbul, Berlin, Paris, London, Barcelona and Amsterdam (99,502 mapped places). Full coverage is listed in [the city catalog](pages-cities.json), with exact bounds and provenance. Each city is fetched on demand; the app never bundles the world or silently downloads other cities.
+**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation, account or server required. Find a city by name or country (English/Russian), choose a starting point, and build a real walk on a local pedestrian graph. 16 city centres are available: Saratov, Moscow, Andorra la Vella, Saint Petersburg, Istanbul, Berlin, Paris, London, Barcelona, Amsterdam, Tokyo, New York, Singapore, Sydney, Buenos Aires and Cape Town (143,489 mapped places). Full coverage is listed in [the city catalog](pages-cities.json), with exact bounds and provenance. Each city is fetched on demand; the app never bundles the world or silently downloads other cities.
 
 **Travel offline:** choose a city and press **Download city** while connected. The complete verified graph, local map archive and shared labels are saved in the browser; once it says *Available offline*, routes, maps, search, itinerary copy and GPX work without Internet. Install as a PWA from the browser menu (on iPhone: Share → Add to Home Screen). Browsers can evict data under storage pressure; test your download before leaving and keep a GPX backup. The Pages planner estimates departure in the selected city's local time and defaults to the last city opened.
 
-The browser edition is a bounded catalog of city centres, not global live routing. To support any region, prepare your own city pack or run the full self-hosted Valhalla mode. See [GitHub Pages edition](docs/pages.md) for limits, data provenance and instructions. Map rendering needs WebGL; itineraries and GPX still work without it.
+The Pages edition contains real route data for those 16 centres; its GeoNames country directory includes over 238,000 populated places across 246 countries and territories, but browsing a name is not proof that routes are available. For additional cities, use the [on-demand world server](docs/world.md) or prepare a city pack. The existing self-hosted Valhalla mode remains available for full regional datasets. See [GitHub Pages edition](docs/pages.md) for limits, data provenance and instructions. Map rendering needs WebGL; itineraries and GPX still work without it.
 
 ## The experience
 
 - Map-first, mobile-friendly planner with English and Russian interfaces.
 - Choose a city or mapped landmark, tap the map, or use your location with permission.
-- Real walking route, visit durations, time budget, optional return to the start.
+- Up to four distinct walking routes calculated at request time; real walking geometry, visit durations, time budget, optional return to the start.
 - Cultural sites, parks, cafés, restaurants, local shops, viewpoints and art.
 - Conservative opening-hours parsing, known-free filter, wheelchair-aware routing.
 - GPX export, itinerary copy, print, local saved walks, adjustable stop count, and shareable **settings** in a URL fragment.
@@ -67,7 +67,7 @@ docker compose up -d
 
 For a regional all-in-one installer, see `scripts/bootstrap.sh REGION_PBF_URL "Coverage" "min_lon,min_lat,max_lon,max_lat"`. A deliberately confirmed planet mode is also available on suitable infrastructure.
 
-See [deployment](docs/deployment.md) for official data download links, HTTPS, safe updates, attribution and verification. Coverage is determined by the datasets installed on your server. Regional extracts are practical; planet-wide maps and routing require a suitably sized host and a verified planet-scale import. No fake fallback itineraries ship.
+For a lightweight alternative to a planet download, see [the world server](docs/world.md). See [deployment](docs/deployment.md) for official data download links, HTTPS, safe updates, attribution and verification. Coverage is determined by the datasets installed on your server. Regional extracts are practical; planet-wide maps and routing require a suitably sized host and a verified planet-scale import. No fake fallback itineraries ship.
 
 ## Development
 
