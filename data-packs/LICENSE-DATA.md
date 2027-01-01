@@ -11,4 +11,10 @@ The compressed `.json.gz` files in this directory are derived databases from Ope
 - Saint Petersburg centre: public [BBBike Saint Petersburg PBF](https://download.bbbike.org/osm/bbbike/SanktPetersburg/), downloaded 1 January 2027.
 - Istanbul centre: public [BBBike Istanbul PBF](https://download.bbbike.org/osm/bbbike/Istanbul/), downloaded 1 January 2027.
 
+- Berlin centre: public [BBBike Berlin PBF](https://download.bbbike.org/osm/bbbike/Berlin/), downloaded 1 January 2027.
+- Paris centre: public [BBBike Paris PBF](https://download.bbbike.org/osm/bbbike/Paris/), downloaded 1 January 2027.
+- London centre: public [BBBike London PBF](https://download.bbbike.org/osm/bbbike/London/), downloaded 1 January 2027.
+- Barcelona centre: public [BBBike Barcelona PBF](https://download.bbbike.org/osm/bbbike/Barcelona/), downloaded 1 January 2027.
+- Amsterdam centre: public [BBBike Amsterdam PBF](https://download.bbbike.org/osm/bbbike/Amsterdam/), downloaded 1 January 2027.
+
 Exact geographic boxes, build timestamps, counts and SHA-256 checksums are recorded in `pages-cities.json`. The open graph and place catalog inside each gzip file can be read with standard gzip and JSON tools. Public data packages deliberately omit contributor username, UID, changeset and private data. The map is a Protomaps Produced Work. Data may be incomplete and changes over time. Do not rely on it as proof of lawful or safe pedestrian access. Verify local conditions.

@@ -25,6 +25,8 @@ for(const meta of manifest.cities)test(meta.id+' real city graph, timed loop and
  assert.ok(plan.geometry.length>2);
  assert.ok(plan.total_minutes<=180);
  assert.ok(plan.distance_km>0);
+ assert.deepEqual(plan.geometry[0],[plan.start.lon,plan.start.lat]);
+ assert.ok(plan.snap_distance_m>=0&&plan.snap_distance_m<=150);
  console.log(meta.id,plan.total_minutes,'minutes',plan.distance_km,'km',plan.stops.length,'stops');
  assert.throws(()=>createPlan(city,graph,{lat:-60,lon:150,minutes:180,start:'2026-12-30T10:00',categories:['sights']}),/outside/);
 });

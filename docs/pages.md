@@ -10,6 +10,8 @@ While online, choose **Download city** for an explicit, size-labelled download. 
 
 Install through the browser's app menu where supported. On iOS use Safari → Share → Add to Home Screen. A secure context, service worker, Cache Storage and gzip decompression support are required for offline mode; otherwise Wayloom still works online.
 
+The route starts at a mapped pedestrian node. If a nearby isolated fragment is unsuitable for a walk, the planner can select a connected walking node within 150 m and explicitly report the distance from the requested start; it never invents a connecting segment. Stops are mapped places near the real mapped network, not verified door-to-door navigation.
+
 The static profile is conservative: it uses the mapped OSM network, explicit pedestrian access tags, directions, barriers and basic surface/stair costs. It is not the full Valhalla engine. Arrival times are estimates, and complex opening-hours/conditional access tags are handled conservatively. Verify local conditions, ticketed access and crossing rules. Full self-hosted mode retains native Valhalla and supports any imported region or the whole planet with sufficient infrastructure.
 
 ## Add a city

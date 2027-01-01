@@ -37,7 +37,7 @@ A verified route from the [desktop and mobile integration test](https://github.c
 
 ## Lightweight static edition
 
-**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation, account or server required. Find a city by name or country (English/Russian), choose a starting point, and build a real walk on a local pedestrian graph. Coverage is listed in [the city catalog](pages-cities.json), with exact bounds and provenance. Each city is fetched on demand; the app never bundles the world or silently downloads other cities.
+**[Try it free in your browser](https://l0s33r.github.io/wayloom/).** No installation, account or server required. Find a city by name or country (English/Russian), choose a starting point, and build a real walk on a local pedestrian graph. 10 city centres are available: Saratov, Moscow, Andorra la Vella, Saint Petersburg, Istanbul, Berlin, Paris, London, Barcelona and Amsterdam (99,502 mapped places). Full coverage is listed in [the city catalog](pages-cities.json), with exact bounds and provenance. Each city is fetched on demand; the app never bundles the world or silently downloads other cities.
 
 **Travel offline:** choose a city and press **Download city** while connected. The complete verified graph, local map archive and shared labels are saved in the browser; once it says *Available offline*, routes, maps, search, itinerary copy and GPX work without Internet. Install as a PWA from the browser menu (on iPhone: Share → Add to Home Screen). Browsers can evict data under storage pressure; test your download before leaving and keep a GPX backup. The Pages planner estimates departure in the selected city's local time and defaults to the last city opened.
 

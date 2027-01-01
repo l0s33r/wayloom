@@ -29,15 +29,21 @@ export class Graph{
   this.nodes=Int32Array.from(pack.nodes);const n=this.nodes.length/2;let counts=new Uint32Array(n+1);const e=pack.edges;
   for(let i=0;i<e.length;i+=4){const [a,b,d,f]=e.slice(i,i+4);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=n||b>=n||!Number.isFinite(d)||d<=0||!Number.isInteger(f)||!(f&3))throw Error('Invalid graph edge');if(f&1)counts[a+1]++;if(f&2)counts[b+1]++}
   for(let i=1;i<=n;i++)counts[i]+=counts[i-1];this.offset=counts;const size=counts[n];this.to=new Uint32Array(size);this.meters=new Float32Array(size);this.flags=new Uint8Array(size);const cursor=counts.slice(0,n);
+  // Track weakly connected components; a tiny disconnected sidewalk or plaza
+  // must not crowd every viable attraction out of the candidate list.
+  const parent=new Uint32Array(n),weights=new Uint32Array(n).fill(1);
+  for(let i=0;i<n;i++)parent[i]=i;
+  const root=x=>{while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x]}return x};
+  const join=(a,b)=>{a=root(a);b=root(b);if(a===b)return;if(weights[a]<weights[b])[a,b]=[b,a];parent[b]=a;weights[a]+=weights[b]};
   const add=(a,b,d,f)=>{const j=cursor[a]++;this.to[j]=b;this.meters[j]=d/10;this.flags[j]=f};
-  for(let i=0;i<e.length;i+=4){const a=e[i],b=e[i+1],d=e[i+2],f=e[i+3];if(f&1)add(a,b,d,f);if(f&2)add(b,a,d,f)}
-  this.n=n;
+  for(let i=0;i<e.length;i+=4){const a=e[i],b=e[i+1],d=e[i+2],f=e[i+3];if(f&1)add(a,b,d,f);if(f&2)add(b,a,d,f);join(a,b)}
+  this.component=Uint32Array.from(parent,(_,i)=>root(i));this.componentSizes=weights;this.n=n;
  }
  point(n){return[this.nodes[n*2]/1e6,this.nodes[n*2+1]/1e6]}
  coord(n){const p=this.point(n);return[p[1],p[0]]}
- snap(p,accessible=false,maxDistance=180){
+ snap(p,accessible=false,maxDistance=180,component=null,minSize=0){
   let best=-1,bestD=Infinity;const scale=Math.cos(p[0]*rad);
-  for(let i=0;i<this.n;i++){if(this.offset[i]===this.offset[i+1])continue;const dy=this.nodes[i*2]/1e6-p[0],dx=(this.nodes[i*2+1]/1e6-p[1])*scale;const d=dy*dy+dx*dx;if(d>=bestD)continue;
+  for(let i=0;i<this.n;i++){if(this.offset[i]===this.offset[i+1]||(component!==null&&this.component[i]!==component)||this.componentSizes[this.component[i]]<minSize)continue;const dy=this.nodes[i*2]/1e6-p[0],dx=(this.nodes[i*2+1]/1e6-p[1])*scale;const d=dy*dy+dx*dx;if(d>=bestD)continue;
    if(accessible){let ok=false;for(let j=this.offset[i];j<this.offset[i+1];j++)if(!(this.flags[j]&28)){ok=true;break}if(!ok)continue}
    best=i;bestD=d;
   }
@@ -93,7 +99,11 @@ export function createPlan(pack,graph,req){
  if(!Number.isInteger(minutes)||minutes<30||minutes>480||!Array.isArray(req.categories)||!req.categories.length)throw Error('invalid');
  const start=Date.parse(req.start+'Z');if(!Number.isFinite(start))throw Error('invalid');
  const categories=[...new Set(req.categories.filter(c=>Object.hasOwn(STAY,c)))];if(!categories.length)throw Error('invalid');
- const origin=graph.snap([lat,lon],accessible,150);if(origin<0)throw Error('noRoute');
+ let origin=graph.snap([lat,lon],accessible,150);if(origin<0)throw Error('noRoute');
+ // Prefer a connected walking network when the nearest mapped fragment has
+ // virtually no paths. Report the actual graph start; never invent a link.
+ if(graph.componentSizes[graph.component[origin]]<50){const other=graph.snap([lat,lon],accessible,150,null,50);if(other>=0)origin=other}
+ const component=graph.component[origin],mappedStart=graph.point(origin),snapDistance=Math.round(distance([lat,lon],mappedStart));
  let speed={relaxed:3.4,normal:4.6,brisk:5.5}[pace]||4.6;if(accessible)speed=Math.min(speed,3.8);
  const radius=Math.max(600,Math.min(8000,speed*minutes/60*1000*(loop?.48:.68))), excluded=new Set(req.excluded||[]), byCat=Object.fromEntries(categories.map(c=>[c,[]]));
  for(const p of pack.places){if(!byCat[p.category]||excluded.has(p.osm_id)||(req.free_only&&p.fee!=='no')||(accessible&&p.wheelchair!=='yes'))continue;
@@ -102,7 +112,7 @@ export function createPlan(pack,graph,req){
  }
  for(const values of Object.values(byCat))values.sort((a,b)=>b.score-a.score||a.d-b.d);
  const points=[{lat,lon,node:origin}],nodesSeen=new Set([origin]),names=new Set();
- for(let i=0;i<70&&points.length<14;i++){for(const key of categories){const p=byCat[key][i];if(!p)continue;const name=normalize(p.name),node=graph.snap([p.lat,p.lon],accessible,180);if(node<0||nodesSeen.has(node)||names.has(name))continue;nodesSeen.add(node);names.add(name);points.push({...p,node});if(points.length>=14)break}}
+ for(let i=0;i<70&&points.length<14;i++){for(const key of categories){const p=byCat[key][i];if(!p)continue;const name=normalize(p.name),node=graph.snap([p.lat,p.lon],accessible,180,component);if(node<0||nodesSeen.has(node)||names.has(name))continue;nodesSeen.add(node);names.add(name);points.push({...p,node});if(points.length>=14)break}}
  if(points.length<2)throw Error('noRoute');
  const ids=points.map(p=>p.node);const matrix=ids.map(src=>{const r=graph.paths(src,ids,speed,accessible,minutes*60);return ids.map(id=>r.found.get(id)??Infinity)});
  const path=choose(points,matrix,start,minutes,loop,Math.min(9,req.max_stops||7));if(!path.length)throw Error('noRoute');
@@ -115,7 +125,7 @@ export function createPlan(pack,graph,req){
   }
  }
  if(total>minutes*60||geometry.length<2)throw Error('noRoute');
- return {stops,geometry,distance_km:Math.round(km*100)/100,walk_minutes:Math.ceil(walking/60),total_minutes:Math.ceil(total/60),end:fmt(start+total*1000),round_trip:loop,return_minutes:loop?Math.ceil(legs.at(-1).seconds/60):0,budget_minutes:minutes,start:{lat,lon},local_graph:true};
+ return {stops,geometry,distance_km:Math.round(km*100)/100,walk_minutes:Math.ceil(walking/60),total_minutes:Math.ceil(total/60),end:fmt(start+total*1000),round_trip:loop,return_minutes:loop?Math.ceil(legs.at(-1).seconds/60):0,budget_minutes:minutes,start:{lat:mappedStart[0],lon:mappedStart[1]},requested_start:{lat,lon},snap_distance_m:snapDistance,local_graph:true};
 }
 let city=null,graph=null;
 if(typeof self!=='undefined'&&!self.document){self.onmessage=async({data})=>{const {id,action,params}=data;try{
