@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "web/live-city.js"
+      - "web/overture.js"
+      - "package*.json"
       - "tests/live-source-smoke.mjs"
+      - "tests/pages_overture_smoke.py"
       - ".github/workflows/live-source.yml"
 permissions:
   contents: read
@@ -15,10 +18,28 @@ concurrency:
 jobs:
   cold-city:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
+      - run: npm ci
       - run: node tests/live-source-smoke.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Cold browser city from the global archive (static host)
+        run: |
+          ./scripts/refresh_world_catalog.sh
+          npm run build:pages
+          mkdir -p dist/packs/saratov
+          cp data-packs/saratov.json.gz dist/packs/saratov/city.json.gz
+          python -c 'import json; d=json.load(open("pages-cities.json")); d["cities"]=[c for c in d["cities"] if c["id"]=="saratov"]; json.dump(d,open("dist/packs/index.json","w"))'
+          pip install -r requirements.txt playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          uvicorn scripts.pages_test_server:app --host 127.0.0.1 --port 8081 --no-access-log >/tmp/wayloom-cold.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8081/wayloom/ >/dev/null && break; sleep 1; done
+          python tests/pages_overture_smoke.py

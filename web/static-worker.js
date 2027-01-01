@@ -195,7 +195,7 @@ export function createPlan(pack,graph,req){
 let city=null,graph=null;
 if(typeof self!=='undefined'&&!self.document){self.onmessage=async({data})=>{const {id,action,params}=data;try{
  if(action==='load-live'){
-  const parsed=await fetchLivePack(params);graph=new Graph(parsed);city={...parsed,nodes:undefined,edges:undefined,map:undefined};self.postMessage({id,result:{places:city.places.length,nodes:graph.n,id:city.id,live_map:parsed.map,built_at:parsed.built_at}});return
+  const parsed=await fetchLivePack(params);graph=new Graph(parsed);city={...parsed,nodes:undefined,edges:undefined,map:undefined};self.postMessage({id,result:{places:city.places.length,nodes:graph.n,id:city.id,live_map:parsed.map,built_at:parsed.built_at,source:parsed.source,license:parsed.license,download_bytes:parsed.download_bytes}});return
  }
  if(action==='load-url'){
   const url=new URL(params.url,self.location.href);if(url.origin!==self.location.origin)throw Error('Invalid pack origin');

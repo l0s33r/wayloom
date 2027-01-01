@@ -40,6 +40,7 @@ with sync_playwright() as p:
         page.locator("#worldQuery").fill("Andorra la Vella")
         button=page.locator("#worldResults button").first
         button.wait_for(timeout=20000)
+        page.locator("#worldProvider").select_option("coffee")
         button.click()
         page.wait_for_function("document.querySelector('#worldInfo').textContent.includes('could not be loaded')",timeout=90000)
         assert page.locator("#citySelect").input_value()=="saratov"

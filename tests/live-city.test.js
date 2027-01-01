@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {boundsFor,liveMeta,queryFor,compileLive,walkFlags,restricted,fetchLivePack} from '../web/live-city.js';
 import {Graph,createPlan} from '../web/static-worker.js';
-const meta=liveMeta('AD',[3041563,'Andorra la Vella','Andorra la Vella','Андорра-ла-Велья',42.50779,1.52109,'Europe/Andorra',20000],'Andorra');
+const meta=liveMeta('AD',[3041563,'Andorra la Vella','Andorra la Vella','Андорра-ла-Велья',42.50779,1.52109,'Europe/Andorra',20000],'Andorra');meta.provider='coffee';
 test('bounded query includes actual way node ids and tagged barriers',()=>{
  assert.ok(meta.bounds[0]<meta.center[1]&&meta.bounds[2]>meta.center[1]);
  assert.ok(boundsFor(64,-22)[2]-boundsFor(64,-22)[0]<.2);

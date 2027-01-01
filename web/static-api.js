@@ -39,7 +39,7 @@ export async function loadCity(id){
  if(selected?.id===next.id&&active)return config();
  const gen=++generation,ctx=createWorker();
  try{
-  const result=next.live?await call(ctx,'load-live',next,85000):await call(ctx,'load-url',{url:graphURL(next),sha256:next.sha256},60000);
+  const result=next.live?await call(ctx,'load-live',next,165000):await call(ctx,'load-url',{url:graphURL(next),sha256:next.sha256},60000);
   if(result.id!==next.id||(!next.live&&(result.nodes!==next.nodes||result.places!==next.places)))throw error('City pack identity mismatch');
   if(gen!==generation)throw error('City changed');
   stop(active);active=ctx;selected={...next,...result};if(next.live){const i=catalog.findIndex(x=>x.id===next.id);catalog[i]={...next,places:result.places,nodes:result.nodes,built_at:result.built_at};rememberLive()}return config();
@@ -47,7 +47,7 @@ export async function loadCity(id){
 }
 function config(){
  if(!selected)return {catalog:null,map_ready:false,cities:catalog||[],static_mode:true};
- return {catalog:{coverage:selected.name,coverage_ru:selected.name_ru,places:selected.places,source:selected.source,license:'ODbL-1.0'},city:selected.id,cities:catalog,map_ready:true,map_url:selected.live?null:mapURL(selected),live_map:selected.live_map,asset_base:new URL('maps/assets/',root).href,static_mode:true,pack_size:selected.size,bounds:selected.bounds};
+ return {catalog:{coverage:selected.name,coverage_ru:selected.name_ru,places:selected.places,source:selected.source,license:selected.license||'ODbL-1.0'},city:selected.id,cities:catalog,map_ready:true,map_url:selected.live?null:mapURL(selected),live_map:selected.live_map,asset_base:new URL('maps/assets/',root).href,static_mode:true,pack_size:selected.size,bounds:selected.bounds};
 }
 export async function staticRequest(path,options={}){
  if(path==='/api/config'){await listCities();return selected?config():loadCity(null)}

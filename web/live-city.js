@@ -21,7 +21,7 @@ export function boundsFor(lat,lon){
 }
 export function liveMeta(cc,row,country=''){
  if(!/^[A-Z]{2}$/.test(cc)||!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<1)throw Error('Invalid city');
- return {id:'live-'+cc.toLowerCase()+'-'+row[0],name:clean(row[1])||'Locality',name_ru:clean(row[3])||clean(row[1])||'Locality',country:clean(country)||cc,country_ru:cc,center:[row[4],row[5]],bounds:boundsFor(row[4],row[5]),timezone:clean(row[6],100),source:'OpenStreetMap via Private.coffee Overpass',live:true};
+ return {id:'live-'+cc.toLowerCase()+'-'+row[0],name:clean(row[1])||'Locality',name_ru:clean(row[3])||clean(row[1])||'Locality',country:clean(country)||cc,country_ru:cc==='ZZ'?'Координаты':new Intl.DisplayNames(['ru'],{type:'region'}).of(cc)||cc,center:[row[4],row[5]],bounds:boundsFor(row[4],row[5]),timezone:clean(row[6],100),source:'OpenStreetMap via Private.coffee Overpass',live:true};
 }
 // Coordinates cover localities missing from the GeoNames directory. Quantize
 // to ~100m so these ids are compact and reproducible across shared links.
@@ -125,12 +125,14 @@ export async function fetchLivePack(meta,{fetcher=fetch,cacheStorage=globalThis.
    if(old&&(!online||Date.now()-Date.parse(old.built_at)<7*86400000))return old}
  }catch{}
  if(!online)throw Error('City not cached');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),55000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),meta.provider==='coffee'||meta.provider==='vk'?55000:150000);
  try{
   // Only public city-centre bounds, never GPS coordinates or route preferences.
-  const body=new URLSearchParams({data:queryFor(meta.bounds)});
-  const res=await fetcher(meta.provider==='vk'?PROVIDERS.vk:ENDPOINT,{method:'POST',body,signal:controller.signal,credentials:'omit',referrerPolicy:'origin'});
-  const pack=compileLive(await boundedJSON(res),{...meta,source:'OpenStreetMap via '+(meta.provider==='vk'?'VK Maps':'Private.coffee')+' Overpass'});
+  let pack;
+  if(meta.provider==='coffee'||meta.provider==='vk'){const body=new URLSearchParams({data:queryFor(meta.bounds)});
+   const res=await fetcher(meta.provider==='vk'?PROVIDERS.vk:ENDPOINT,{method:'POST',body,signal:controller.signal,credentials:'omit',referrerPolicy:'origin'});
+   pack=compileLive(await boundedJSON(res),{...meta,source:'OpenStreetMap via '+(meta.provider==='vk'?'VK Maps':'Private.coffee')+' Overpass'});
+  }else{const {fetchOverture}=await import('./overture.js');pack=await fetchOverture({...meta,provider:'overture'},{fetcher,signal:controller.signal})}
   try{const json=JSON.stringify(pack);if(cache&&json.length<MAX_BYTES){await cache.delete(key);await cache.put(key,new Response(json,{headers:{'Content-Type':'application/json'}}));const keys=await cache.keys();for(const k of keys.slice(0,-4))await cache.delete(k)}}catch{}
   return pack;
  }catch(e){if(old)return old;throw e}finally{clearTimeout(timer)}
