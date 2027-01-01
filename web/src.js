@@ -15,16 +15,16 @@ const DICT={
 let lang;
 try{lang=localStorage.getItem('wayloom-lang')==='ru'?'ru':(localStorage.getItem('wayloom-lang')==='en'?'en':navigator.language.startsWith('ru')?'ru':'en')}catch{lang='en'}
 const STATIC_TEXT={
- en:{chooseCity:'Choose a city',cityHint:'A compact city pack, downloaded only when selected. The walk is calculated on this device.',outside:'This starting point is outside the selected city pack. Choose another city or a point inside the map.',staticNote:'The Pages version uses a conservative pedestrian graph compiled from OSM. Check crossings, access signs and current opening hours. No global live routing in this edition.',pack:'city data',packLoading:'Loading city data…'},
- ru:{chooseCity:'Выбери город',cityHint:'Компактные данные загружаются только для выбранного города. Маршрут рассчитывается на твоём устройстве.',outside:'Точка старта за пределами выбранного набора. Выбери другой город или точку внутри карты.',staticNote:'Версия Pages использует локальный граф пешеходных путей OSM. Проверяй переходы, доступ и часы работы на месте. Глобальной онлайн-маршрутизации в этой версии нет.',pack:'данные города',packLoading:'Загружаем данные города…'}
+ en:{chooseCity:'Quick-start maps',cityHint:'A compact city pack, downloaded only when selected. The walk is calculated on this device.',outside:'This starting point is outside the selected city pack. Choose another city or a point inside the map.',staticNote:'The Pages version uses a conservative pedestrian graph compiled from OSM. Check crossings, access signs and current opening hours. Additional cities use live public map data.',pack:'city data',packLoading:'Loading city data…'},
+ ru:{chooseCity:'Карты быстрого старта',cityHint:'Компактные данные загружаются только для выбранного города. Маршрут рассчитывается на твоём устройстве.',outside:'Точка старта за пределами выбранного набора. Выбери другой город или точку внутри карты.',staticNote:'Версия Pages использует локальный граф пешеходных путей OSM. Проверяй переходы, доступ и часы работы на месте. Для остальных городов данные загружаются по запросу.',pack:'данные города',packLoading:'Загружаем данные города…'}
 };
 const OFFLINE_TEXT={
- en:{filterCities:'Find a city…',allCities:'installed cities',offlineReady:'Available offline',offlineNotReady:'Online city',offlineSave:'Download city',offlineRemove:'Remove download',offlineClear:'Clear downloads',install:'Install app',offlineHint:'Keep this city’s map and route data on your device. Browsers may clear stored files if space runs low.',offlineInstallHint:'Install from your browser menu (iPhone: Share → Add to Home Screen).',offlineGraph:'Downloading walking graph…',offlineMap:'Downloading complete city map…',offlineAssets:'Preparing offline map labels…',offlineFailed:'Offline download failed. Check connection and free storage, then retry.',offlineCleared:'Downloaded maps and graphs removed.',offlineConfirm:'Remove all downloaded city data? Your saved walks stay on this device.',noCityMatch:'No other installed city matches',localDeparture:'Start at (city local time)',cityNotAvailable:'This location is outside all installed cities.',cityUnavailable:'This city is unavailable offline. Download it while online first.',packUnavailable:'Could not load a city. Check your connection or select a downloaded city.',offlineWorking:'Preparing…'},
- ru:{filterCities:'Найти город…',allCities:'доступных городов',offlineReady:'Доступно офлайн',offlineNotReady:'Город онлайн',offlineSave:'Скачать город',offlineRemove:'Удалить загрузку',offlineClear:'Удалить загрузки',install:'Установить приложение',offlineHint:'Сохрани карту и данные маршрутов на устройстве. Браузер может удалить файлы при нехватке памяти.',offlineInstallHint:'Установка через меню браузера (iPhone: Поделиться → На экран Домой).',offlineGraph:'Загружаем пешеходные пути…',offlineMap:'Загружаем всю карту города…',offlineAssets:'Готовим офлайн-подписи карты…',offlineFailed:'Не удалось скачать город. Проверь интернет и свободное место, затем повтори.',offlineCleared:'Загруженные карты и пути удалены.',offlineConfirm:'Удалить данные всех загруженных городов? Сохранённые прогулки останутся на устройстве.',noCityMatch:'Других подходящих городов нет',localDeparture:'Начало (местное время города)',cityNotAvailable:'Точка находится за пределами доступных городов.',cityUnavailable:'Город недоступен офлайн. Сначала загрузи его с интернетом.',packUnavailable:'Не удалось загрузить город. Проверь интернет или выбери скачанный город.',offlineWorking:'Подготовка…'}
+ en:{filterCities:'Find a city…',allCities:'recent / preloaded maps',offlineReady:'Available offline',offlineNotReady:'Online city',offlineSave:'Download city',offlineRemove:'Remove download',offlineClear:'Clear downloads',install:'Install app',offlineHint:'Keep this city’s map and route data on your device. Browsers may clear stored files if space runs low.',offlineInstallHint:'Install from your browser menu (iPhone: Share → Add to Home Screen).',offlineGraph:'Downloading walking graph…',offlineMap:'Downloading complete city map…',offlineAssets:'Preparing offline map labels…',offlineFailed:'Offline download failed. Check connection and free storage, then retry.',offlineCleared:'Downloaded maps and graphs removed.',offlineConfirm:'Remove all downloaded city data? Your saved walks stay on this device.',noCityMatch:'No other installed city matches',localDeparture:'Start at (city local time)',cityNotAvailable:'This location is outside all installed cities.',cityUnavailable:'This city is unavailable offline. Download it while online first.',packUnavailable:'Could not load a city. Check your connection or select a downloaded city.',offlineWorking:'Preparing…'},
+ ru:{filterCities:'Найти город…',allCities:'загруженных и готовых карт',offlineReady:'Доступно офлайн',offlineNotReady:'Город онлайн',offlineSave:'Скачать город',offlineRemove:'Удалить загрузку',offlineClear:'Удалить загрузки',install:'Установить приложение',offlineHint:'Сохрани карту и данные маршрутов на устройстве. Браузер может удалить файлы при нехватке памяти.',offlineInstallHint:'Установка через меню браузера (iPhone: Поделиться → На экран Домой).',offlineGraph:'Загружаем пешеходные пути…',offlineMap:'Загружаем всю карту города…',offlineAssets:'Готовим офлайн-подписи карты…',offlineFailed:'Не удалось скачать город. Проверь интернет и свободное место, затем повтори.',offlineCleared:'Загруженные карты и пути удалены.',offlineConfirm:'Удалить данные всех загруженных городов? Сохранённые прогулки останутся на устройстве.',noCityMatch:'Других подходящих городов нет',localDeparture:'Начало (местное время города)',cityNotAvailable:'Точка находится за пределами доступных городов.',cityUnavailable:'Город недоступен офлайн. Сначала загрузи его с интернетом.',packUnavailable:'Не удалось загрузить город. Проверь интернет или выбери скачанный город.',offlineWorking:'Подготовка…'}
 };
 const EXTRAS={en:{maxStops:'Maximum stops',copyWalk:'Copy itinerary',copiedWalk:'Itinerary copied. You can share it in any chat.',copyFailed:'Could not copy. Use Share settings or GPX instead.',snapped:'The mapped walking route starts approximately {m} m from your selected point. Find a safe way to its start; no connecting segment is assumed.'},ru:{maxStops:'Максимум остановок',copyWalk:'Скопировать маршрут',copiedWalk:'Маршрут скопирован. Его можно отправить в любой чат.',copyFailed:'Не удалось скопировать. Используй ссылку или GPX.',snapped:'Пешеходный маршрут начинается примерно в {m} м от выбранной точки. Найди безопасный путь к началу: соединяющий участок не предполагается.'}};
 const VARIANTS_TEXT={en:{routeOptions:'Choose your walk',recommended:'Top match',variant:'Alternative',onlyVariant:'Only one distinct walk fits these settings.',routeOptionsHint:'Compare different places, distances and durations. Select a walk to see its map and itinerary.',km:'km'},ru:{routeOptions:'Выбери прогулку',recommended:'Лучший вариант',variant:'Альтернатива',onlyVariant:'Только одна отличающаяся прогулка подходит под эти настройки.',routeOptionsHint:'Сравни разные места, расстояния и длительность. Выбери маршрут, чтобы увидеть карту и план.',km:'км'}};
-const WORLD_TEXT={en:{worldSearch:'Explore the world',worldCountry:'Country or territory',worldCity:'City / locality',worldLoading:'Loading geographic catalog…',worldUnavailable:'This place is not available in the static edition. The self-hosted edition can prepare new city data on demand.',worldLive:'Worldwide search · walking data loads for the selected city only.',worldStatic:'Worldwide place directory. Routes are available for preloaded cities in this static edition.',worldReady:'Walking data available',worldPrepare:'Prepare real walking data',worldNotReady:'Not yet available on Pages',worldPreparing:'Preparing the city’s actual walking network… This may take a few minutes.',worldFailed:'Could not prepare this area. Try another city or try again later.',worldEmpty:'No matching locations',worldBusy:'This city is being prepared; try again shortly.'},ru:{worldSearch:'Весь мир',worldCountry:'Страна или территория',worldCity:'Город / населённый пункт',worldLoading:'Загружаем каталог городов…',worldUnavailable:'Этого места пока нет в статической версии. Серверная версия подготавливает данные новых городов по запросу.',worldLive:'Поиск по миру · пешеходные данные загружаются только для выбранного города.',worldStatic:'Каталог мест по всему миру. В статической версии прогулки доступны для заранее загруженных городов.',worldReady:'Данные прогулок доступны',worldPrepare:'Подготовить реальные пешеходные пути',worldNotReady:'Пока недоступно на Pages',worldPreparing:'Готовим реальные пешеходные пути города… Это может занять несколько минут.',worldFailed:'Не удалось подготовить эту область. Выбери другой город или попробуй позже.',worldEmpty:'Подходящих мест нет',worldBusy:'Данные города уже готовятся; попробуй чуть позже.'}};
+const WORLD_TEXT={en:{worldSearch:'Find any city in the world',worldCountry:'Country or territory',worldProvider:'Public map data provider',worldCoordinates:'Or enter latitude, longitude (e.g. 64.146, -21.942)',worldCoordLoad:'Load this map area',mapCenterLoad:'Load area at map centre',liveCacheHint:'Up to 4 recently loaded areas are cached automatically. Map labels may need a connection; walking paths and routes are local.',worldCity:'City / locality',worldLoading:'Loading geographic catalog…',worldUnavailable:'This place is not available in the static edition. The self-hosted edition can prepare new city data on demand.',worldLive:'Worldwide search · walking data loads for the selected city only.',worldStatic:'Worldwide directory · load the selected city centre from the selected public OSM provider. Only the selected city area is requested; route calculations stay on your device.',worldReady:'Walking data available',worldPrepare:'Prepare real walking data',worldNotReady:'Load city map',worldPreparing:'Preparing the city’s actual walking network… Usually under a minute; larger areas may be unavailable.',worldFailed:'Map data could not be loaded (source busy, offline or insufficient coverage). Try again later; existing maps are still available.',worldEmpty:'No matching locations',worldBusy:'This city is being prepared; try again shortly.'},ru:{worldSearch:'Найти любой город мира',worldCountry:'Страна или территория',worldProvider:'Источник открытых данных карты',worldCoordinates:'Или введи широту, долготу (например 64.146, -21.942)',worldCoordLoad:'Загрузить эту область',mapCenterLoad:'Загрузить область в центре карты',liveCacheHint:'До 4 последних областей сохраняются автоматически. Для подписей карты может понадобиться интернет; пути и расчёт локальны.',worldCity:'Город / населённый пункт',worldLoading:'Загружаем каталог городов…',worldUnavailable:'Этого места пока нет в статической версии. Серверная версия подготавливает данные новых городов по запросу.',worldLive:'Поиск по миру · пешеходные данные загружаются только для выбранного города.',worldStatic:'Весь мир · данные выбранного центра загружаются у выбранного источника OSM. Запрашивается только область города; расчёт остаётся на устройстве.',worldReady:'Данные прогулок доступны',worldPrepare:'Подготовить реальные пешеходные пути',worldNotReady:'Загрузить карту города',worldPreparing:'Готовим реальные пешеходные пути города… Это может занять около минуты.',worldFailed:'Не удалось загрузить данные карты (источник занят, нет связи или данных). Попробуй позже; предыдущие карты доступны.',worldEmpty:'Подходящих мест нет',worldBusy:'Данные города уже готовятся; попробуй чуть позже.'}};
 const t=k=>DICT[lang][k]??STATIC_TEXT[lang][k]??OFFLINE_TEXT[lang][k]??EXTRAS[lang][k]??VARIANTS_TEXT[lang][k]??WORLD_TEXT[lang][k]??k;
 let offlineReady=false,offlineBusy=false,installPrompt=null,offlineGeneration=0,citySwitching=false;
 function currentCity(){return config?.cities?.find(c=>c.id===config.city)}
@@ -38,15 +38,17 @@ async function updateOffline(){
  const gen=++offlineGeneration,city=currentCity(),ready=await offline.isReady(city);
  if(gen!==offlineGeneration||city.id!==currentCity()?.id||offlineBusy)return;
  const panel=$('offlinePanel');panel.hidden=false;$('offlineState').textContent=t(ready?'offlineReady':'offlineNotReady');
- const toggle=$('offlineToggle');toggle.textContent=t(ready?'offlineRemove':'offlineSave');toggle.dataset.ready=String(ready);toggle.disabled=!ready&&!navigator.onLine;
+ const toggle=$('offlineToggle');toggle.hidden=Boolean(city.live);toggle.textContent=t(ready?'offlineRemove':'offlineSave');toggle.dataset.ready=String(ready);toggle.disabled=!ready&&!navigator.onLine;
  const bytes=ready?city.size+city.map_size:await offline.size(city).catch(()=>NaN);
  if(gen!==offlineGeneration||city.id!==currentCity()?.id||offlineBusy)return;
- $('offlineHint').textContent=(mb(bytes)?mb(bytes)+' · ':'')+t('offlineHint')+' '+t('offlineInstallHint');
+ $('offlineHint').textContent=(mb(bytes)?mb(bytes)+' · ':'')+t(city.live?'liveCacheHint':'offlineHint')+' '+t('offlineInstallHint');
  $('offlineClear').textContent=t('offlineClear');$('offlineClear').disabled=false;
  $('installBtn').textContent=t('install');$('installBtn').hidden=!installPrompt;
 }
 async function startOffline(){try{offlineReady=await offline.init();await updateOffline()}catch(e){console.warn('Offline setup:',e.message)}}
 if(STATIC){
+ $('mapCenterLoad').hidden=false;
+ $('mapCenterLoad').onclick=async()=>{if(!mapLoaded||worldBusy||isPlanning||offlineBusy||citySwitching||!navigator.onLine)return;const p=map.getCenter().wrap();if(Math.abs(p.lat)>85)return;try{const {coordinateMeta}=await import('./live-city.js');const c=await staticAdapter.registerLive({...coordinateMeta(p.lat,p.lng),provider:$('worldProvider').value});if(!await switchCity(c.id,true))notify(t('worldFailed'),true)}catch{notify(t('worldFailed'),true)}};
  $('offlineToggle').onclick=async()=>{
   const city=currentCity();if(!city||offlineBusy||citySwitching)return;
   offlineBusy=true;++offlineGeneration;$('citySelect').disabled=true;$('citySearch').disabled=true;$('offlineToggle').disabled=true;$('offlineClear').disabled=true;
@@ -81,7 +83,7 @@ async function initMap(){
   const [ml,tiles,styleModule]=await Promise.all([import('maplibre-gl'),import('pmtiles'),import('@protomaps/basemaps')]);
   maplibregl=ml;maplibregl.setWorkerUrl(workerUrl);const {Protocol,PMTiles}=tiles;const {layers,namedFlavor}=styleModule;
   if(!pmProtocol){pmProtocol=new Protocol();maplibregl.addProtocol('pmtiles',pmProtocol.tile)}const protocol=pmProtocol;
-  let base=Boolean(config?.map_ready),initialCenter=[12,30],initialZoom=2;
+  const live=config?.live_map;let base=Boolean(config?.map_ready&&!live),initialCenter=[12,30],initialZoom=2;
   const archiveUrl=config?.map_url||location.origin+'/maps/base.pmtiles',assets=config?.asset_base||location.origin+'/maps/assets/';
   if(base){
    try{
@@ -100,19 +102,19 @@ async function initMap(){
    }catch(e){base=false;console.warn('Basemap header:',e?.message||String(e));mapNote(t('mapAssetError'))}
   }
   if(generation!==mapGeneration)return;
-  const style=base?{version:8,glyphs:assets+'fonts/{fontstack}/{range}.pbf',sprite:assets+'sprites/v4/light',sources:{protomaps:{type:'vector',url:'pmtiles://'+archiveUrl,attribution:'© OpenStreetMap contributors · Protomaps'}},layers:layers('protomaps',namedFlavor('light'),{lang:lang==='ru'?'ru':'en'})}:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e7ebdf'}}]};
+  const style=live?{version:8,glyphs:assets+'fonts/{fontstack}/{range}.pbf',sources:{local:{type:'geojson',data:live,attribution:'© OpenStreetMap contributors · Overpass'}},layers:[{id:'background',type:'background',paint:{'background-color':'#eeeee5'}},{id:'roads-outline',type:'line',source:'local',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#ced0c5','line-width':['interpolate',['linear'],['zoom'],11,1,16,5,19,10]}},{id:'roads',type:'line',source:'local',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#fffdf7','line-width':['interpolate',['linear'],['zoom'],11,.5,16,3,19,8]}},{id:'places',type:'circle',source:'local',filter:['==',['geometry-type'],'Point'],minzoom:13,paint:{'circle-color':'#a47b58','circle-radius':['interpolate',['linear'],['zoom'],13,2,17,4],'circle-opacity':.8}},{id:'labels',type:'symbol',source:'local',filter:['==',['geometry-type'],'Point'],minzoom:15,layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top'},paint:{'text-color':'#65594a','text-halo-color':'#fffdf7','text-halo-width':1}}]}:base?{version:8,glyphs:assets+'fonts/{fontstack}/{range}.pbf',sprite:assets+'sprites/v4/light',sources:{protomaps:{type:'vector',url:'pmtiles://'+archiveUrl,attribution:'© OpenStreetMap contributors · Protomaps'}},layers:layers('protomaps',namedFlavor('light'),{lang:lang==='ru'?'ru':'en'})}:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e7ebdf'}}]};
   map=new maplibregl.Map({container:'map',style,center:startPoint?[startPoint.lon,startPoint.lat]:initialCenter,zoom:startPoint?13:initialZoom,attributionControl:false,minZoom:1,maxZoom:19});
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
   const ready=()=>{if(mapLoaded)return;mapLoaded=true;$('mapEmpty').hidden=true;if(route)showRoute(route);else if(startPoint){showStart();fitRoute(null)}};
   map.once('style.load',ready);map.once('load',ready);
   map.on('idle',()=>{
-   if(base&&map.isSourceLoaded('protomaps')&&map.queryRenderedFeatures().some(f=>f.source==='protomaps')){
+   if((base||live)&&map.isSourceLoaded(live?'local':'protomaps')&&map.queryRenderedFeatures().some(f=>f.source===(live?'local':'protomaps'))){
     $('map').dataset.basemapRendered='true';$('mapNote').hidden=true;
    }
   });
-  map.on('error',e=>{console.warn('Map rendering:',e?.error?.message||String(e?.error||e));if(config?.map_ready)mapNote(t('mapAssetError'))});
+  map.on('error',e=>{console.warn('Map rendering:',e?.error?.message||String(e?.error||e));if(config?.map_ready&&!live)mapNote(t('mapAssetError'))});
   map.on('click',e=>{if(isPlanning)return;setStart({lat:e.lngLat.lat,lon:e.lngLat.wrap().lng,name:t('place')},false)});
-  if(!base)mapNote(t('mapMissing'));
+  if(!base&&!live)mapNote(t('mapMissing'));
  }catch{map=null;mapNote(t('mapUnsupported'));$('mapEmpty').hidden=false}
 }
 function setStart(p,move=true){
@@ -214,7 +216,7 @@ function renderCities(){
  $('cityHint').textContent=config.cities.length+' '+t('allCities')+' · '+t('cityHint');
  select.replaceChildren();for(const c of cities){const country=lang==='ru'?c.country_ru:c.country;const o=node('option','',cityLabel(c)+(country?' — '+country:''));o.value=c.id;o.selected=c.id===config.city;select.append(o)}
  if(cities.length===1&&q&&config.cities.length>1)$('cityHint').textContent=t('noCityMatch')+' · '+t('cityHint');
- if(currentCity()?.timezone)document.querySelector('[for="departure"]').textContent=t('localDeparture')+' · '+currentCity().timezone;
+ document.querySelector('[for="departure"]').textContent=currentCity()?.timezone?t('localDeparture')+' · '+currentCity().timezone:t('departure');
 }
 function chooseCityCentre(){const city=currentCity();if(city?.center)setStart({lat:city.center[0],lon:city.center[1],name:cityLabel(city)})}
 async function switchCity(id,chooseStart=true){
@@ -238,21 +240,18 @@ function countryLabel(row){try{return new Intl.DisplayNames([lang],{type:'region
 function insidePack(c,row){const[w,s,e,n]=c.bounds;return row[4]>=s&&row[4]<=n&&row[5]>=w&&row[5]<=e}
 function worldCityInPack(row){
  const cities=config?.cities||[];
- const direct=cities.find(c=>insidePack(c,row));if(direct)return direct;
- const country=worldData?.countries.find(c=>c[0]===$('worldCountry').value)?.[1];
- const norm=worldModule.norm;
- return cities.find(c=>norm(c.country)===norm(country)&&row.slice(1,4).some(n=>norm(n)===norm(c.name.replace(/ centre$/i,''))||norm(n)===norm(c.name_ru.replace(/, центр$/i,''))))
+ return cities.find(c=>insidePack(c,row)&&(!c.live||c.places>0));
 }
 async function renderWorld(){
  if(!STATIC||!$('worldPicker').open||worldBusy)return;
  const serial=++worldSerial;worldStatus('worldLoading');
  try{
-  worldModule??=await import('./world-catalog.js');worldData??=await worldModule.worldIndex();worldOnline=await worldModule.worldEnabled();
+  worldModule??=await import('./world-catalog.js');worldData??=await worldModule.worldIndex();worldOnline=await worldModule.worldEnabled();$('worldProvider').hidden=worldOnline;document.querySelector('[for="worldProvider"]').hidden=worldOnline;
   if(serial!==worldSerial)return;
   const sel=$('worldCountry'),prev=sel.value|| (lang==='ru'?'RU':'US');
-  const countries=worldData.countries.filter(c=>c[2]>0).sort((a,b)=>countryLabel(a).localeCompare(countryLabel(b),lang));
+  const countries=worldData.countries.slice().sort((a,b)=>countryLabel(a).localeCompare(countryLabel(b),lang));
   sel.replaceChildren();for(const c of countries){const opt=node('option','',countryLabel(c)+' · '+c[2].toLocaleString(lang));opt.value=c[0];sel.append(opt)}sel.value=countries.some(c=>c[0]===prev)?prev:countries[0]?.[0];
-  $('worldQuery').placeholder=t('filterCities');
+  $('worldQuery').placeholder=t('filterCities');$('worldCoordinateHint').hidden=worldOnline;
   const rows=await worldModule.countryCities(sel.value);if(serial!==worldSerial)return;worldRows=rows;
   worldStatus(worldOnline?'worldLive':'worldStatic');renderWorldRows();
  }catch{if(serial===worldSerial)worldStatus('worldFailed')}
@@ -260,19 +259,29 @@ async function renderWorld(){
 function renderWorldRows(){
  if(!worldModule||worldBusy)return;
  const pane=$('worldResults');pane.replaceChildren();
- const rows=worldModule.countrySearch(worldRows,$('worldQuery').value);
+ const raw=$('worldQuery').value.trim(),coords=!worldOnline&&raw.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+ if(coords&&Math.abs(Number(coords[1]))<=85&&Math.abs(Number(coords[2]))<=180){
+  const b=node('button','world-result');b.type='button';b.disabled=!navigator.onLine;b.append(node('strong','',t('worldCoordLoad')),node('small','',raw));
+  b.onclick=async()=>{if(worldBusy||citySwitching||isPlanning||offlineBusy)return;
+   worldBusy=true;worldStatus('worldPreparing');$('worldCountry').disabled=true;$('worldQuery').disabled=true;$('worldProvider').disabled=true;b.disabled=true;
+   try{const {coordinateMeta}=await import('./live-city.js');const c=await staticAdapter.registerLive({...coordinateMeta(Number(coords[1]),Number(coords[2])),provider:$('worldProvider').value});if(!await switchCity(c.id,true))throw Error('load failed');worldStatus('worldStatic')}
+   catch{worldStatus('worldFailed');notify(t('worldFailed'),true)}
+   finally{worldBusy=false;$('worldCountry').disabled=false;$('worldQuery').disabled=false;$('worldProvider').disabled=false;renderWorldRows()}
+  };pane.append(b);return;
+ }
+ const rows=worldModule.countrySearch(worldRows,raw);
  if(!rows.length){pane.append(node('p','hint',t('worldEmpty')));return}
  for(const row of rows){
   const local=worldCityInPack(row),label=lang==='ru'?row[3]:row[1],b=node('button','world-result');b.type='button';
-  b.append(node('strong','',label),node('small','', (worldOnline||local?t(local?'worldReady':'worldPrepare'):t('worldNotReady'))+' · '+row[4].toFixed(3)+', '+row[5].toFixed(3)));
-  b.disabled=!local&&!worldOnline;
+  b.append(node('strong','',label),node('small','', (local?t('worldReady'):t(worldOnline?'worldPrepare':'worldNotReady'))+' · '+row[4].toFixed(3)+', '+row[5].toFixed(3)));
+  b.disabled=!local&&!navigator.onLine;
   b.onclick=async()=>{
-   if(worldBusy||citySwitching||isPlanning)return;
-   if(local){if(local.id===config.city||await switchCity(local.id,false)){if(insidePack(local,row))setStart({lat:row[4],lon:row[5],name:label});else chooseCityCentre()}return}
-   worldBusy=true;worldStatus('worldPreparing');$('citySelect').disabled=true;$('citySearch').disabled=true;$('worldCountry').disabled=true;$('worldQuery').disabled=true;pane.querySelectorAll('button').forEach(x=>x.disabled=true);$('buildBtn').disabled=true;
-   try{const c=await worldModule.prepareWorldCity($('worldCountry').value,row[0]);staticAdapter.registerCity(c);if(await switchCity(c.id,false))setStart({lat:row[4],lon:row[5],name:label});else throw Error('load failed');worldStatus('worldLive')}
+   if(worldBusy||citySwitching||isPlanning||offlineBusy)return;
+   if(local){if(local.live&&local.id!==config.city)await staticAdapter.registerLive({...local,provider:$('worldProvider').value});if(local.id===config.city||await switchCity(local.id,false)){if(insidePack(local,row))setStart({lat:row[4],lon:row[5],name:label});else chooseCityCentre()}return}
+   worldBusy=true;worldStatus('worldPreparing');$('citySelect').disabled=true;$('citySearch').disabled=true;$('worldCountry').disabled=true;$('worldQuery').disabled=true;$('worldProvider').disabled=true;pane.querySelectorAll('button').forEach(x=>x.disabled=true);$('buildBtn').disabled=true;
+   try{const cc=$('worldCountry').value;let c;if(worldOnline){c=await worldModule.prepareWorldCity(cc,row[0]);staticAdapter.registerCity(c)}else{const {liveMeta}=await import('./live-city.js');c=await staticAdapter.registerLive({...liveMeta(cc,row,worldData.countries.find(x=>x[0]===cc)?.[1]),provider:$('worldProvider').value})}if(await switchCity(c.id,false))setStart({lat:row[4],lon:row[5],name:label});else throw Error('load failed');worldStatus(worldOnline?'worldLive':'worldStatic')}
    catch(e){worldStatus(e.status===429||e.status===503?'worldBusy':'worldFailed');notify(t('worldFailed'),true)}
-   finally{worldBusy=false;$('citySelect').disabled=false;$('citySearch').disabled=false;$('worldCountry').disabled=false;$('worldQuery').disabled=false;$('buildBtn').disabled=false;renderWorldRows()}
+   finally{worldBusy=false;$('citySelect').disabled=false;$('citySearch').disabled=false;$('worldCountry').disabled=false;$('worldQuery').disabled=false;$('worldProvider').disabled=false;$('buildBtn').disabled=false;renderWorldRows()}
   };pane.append(b)
  }
 }
@@ -284,7 +293,7 @@ tr();
 try{
  if(STATIC){
   let preferred=initialPrefs?.city;try{preferred=preferred||localStorage.getItem('wayloom-city')}catch{}
-  config=await staticAdapter.loadCity(preferred);try{localStorage.setItem('wayloom-city',config.city)}catch{}$('departure').value=localDate();coverage();renderCities();if(!applyPrefs(initialPrefs))chooseCityCentre();startOffline();
+  try{config=await staticAdapter.loadCity(preferred)}catch{config=await staticAdapter.loadCity(null);if(preferred)notify(t('packUnavailable'),true)}try{localStorage.setItem('wayloom-city',config.city)}catch{}$('departure').value=localDate();coverage();renderCities();if(!applyPrefs(initialPrefs))chooseCityCentre();startOffline();
  }
  else{config=await api('/api/config');coverage();if(initialPrefs)applyPrefs(initialPrefs)}
 }catch{notify(t(STATIC?'packUnavailable':'error'),true);if(STATIC)try{config={city:null,cities:await staticAdapter.listCities(),map_ready:false};coverage();renderCities();startOffline()}catch{}}

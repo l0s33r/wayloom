@@ -1,3 +1,4 @@
+import {LIVE_CACHE,cacheKey} from './live-city.js';
 /** Explicit, checksum-verified local downloads; don't fetch other cities in the background. */
 const base=new URL(import.meta.env.BASE_URL,location.origin);
 const CITY='wayloom-city-v1',MAP_ASSETS='wayloom-assets-v1',META='wayloom-meta-v1';
@@ -32,19 +33,22 @@ async function verified(url,size,hash,type){
 export async function isReady(c){
  try{
   if(!supported())return false;
+  if(c.live)return Boolean(await (await caches.open(LIVE_CACHE)).match(cacheKey(c.id,location.origin)));
   const m=await meta(),city=await caches.open(CITY),a=await caches.open(MAP_ASSETS);
   return Boolean(await city.match(marker(c))&&await city.match(graphURL(c))&&await city.match(mapURL(c))&&await a.match(assetMarker(m)));
  }catch{return false}
 }
 export async function size(c){
+ if(c.live)return NaN;
  const m=await meta(),a=await caches.open(MAP_ASSETS);
  return c.size+c.map_size+((await a.match(assetMarker(m)))?0:m.asset_size);
 }
 export async function remove(c){
+ if(c.live){await (await caches.open(LIVE_CACHE)).delete(cacheKey(c.id,location.origin));return}
  const cache=await caches.open(CITY),prefix=new URL('packs/'+c.id+'/',base).href;
  for(const k of await cache.keys())if(k.url.startsWith(prefix))await cache.delete(k);
 }
-export async function clear(){await Promise.all([caches.delete(CITY),caches.delete(MAP_ASSETS)])}
+export async function clear(){await Promise.all([caches.delete(CITY),caches.delete(MAP_ASSETS),caches.delete(LIVE_CACHE)])}
 export async function download(c,progress=()=>{}){
  const m=await meta(),city=await caches.open(CITY),assets=await caches.open(MAP_ASSETS);
  await remove(c);

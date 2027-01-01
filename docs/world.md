@@ -2,7 +2,7 @@
 
 Wayloom has two separate concepts: a **searchable place directory** (GeoNames, CC BY 4.0) and **real routing coverage** (OSM, ODbL). The directory contains 238,236 populated locations in the January 1 snapshot, with 246 country/territory shards. It includes cities above roughly 500 inhabitants and administrative seats, not every hamlet. No place is shown as routable on Pages unless real city data is installed.
 
-The Pages version is entirely static and has 16 packaged centres. The optional world server prepares an additional bounded city graph on an explicit selection. It does not reserve or store an entire planet file:
+The Pages version is entirely static, with 16 packaged centres and on-demand browser retrieval from public OSM data providers. The optional world server prepares an additional bounded city graph on an explicit selection. It does not reserve or store an entire planet file:
 
 1. Select country and city in the country-sharded directory.
 2. The server requests the geographic portion of a range-readable Geo-Object Bundle using GeoDesk GOL; it must contain **original way-node IDs**. Missing IDs, invalid graph or disconnected starting point fail closed, not guessed intersections.
@@ -28,4 +28,4 @@ Expose `/wayloom/` through your existing HTTPS reverse proxy (keep host header a
 - Отдельный мировой справочник GeoNames: 238 тыс. населённых пунктов; страны и города подгружаются небольшими порциями.
 - Шестнадцать центров уже имеют реальные графы и карты в Pages. Остальные доступны для подготовки в серверном режиме, если источник данных доступен и содержит корректные пешеходные пути.
 - По запросу выбирается область около города (примерно 10 × 10 км), а не скачивается планета. Кеш ограничен; построение маршрутов происходит прямо в браузере.
-- Команда для своего сервера: `docker compose -f compose.world.yaml up -d --build`. Для публичного размещения необходим HTTPS-прокси. Пока сервер не развёрнут, Pages остаётся статической версией. При нехватке реальных данных маршрут не выдумывается.
+- Команда для своего сервера: `docker compose -f compose.world.yaml up -d --build`. Для публичного размещения необходим HTTPS-прокси. Pages уже поддерживает подгрузку через публичные источники OSM прямо в браузере; отдельный сервер нужен только для собственного источника данных и предсказуемой высокой нагрузки. При нехватке реальных данных маршрут не выдумывается.

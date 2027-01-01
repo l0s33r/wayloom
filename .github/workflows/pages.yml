@@ -15,6 +15,9 @@ on:
       - "scripts/install-map-assets.sh"
       - "scripts/pages_test_server.py"
       - "tests/static-routing.test.js"
+      - "tests/live-city.test.js"
+      - "tests/pages_live_smoke.py"
+      - "scripts/overpass_fixture.py"
       - "tests/pages_ui_smoke.py"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -30,6 +33,9 @@ on:
       - "scripts/install-map-assets.sh"
       - "scripts/pages_test_server.py"
       - "tests/static-routing.test.js"
+      - "tests/live-city.test.js"
+      - "tests/pages_live_smoke.py"
+      - "scripts/overpass_fixture.py"
       - "tests/pages_ui_smoke.py"
       - ".github/workflows/pages.yml"
 permissions:
@@ -74,13 +80,16 @@ jobs:
           python scripts/build_pages.py --pmtiles /tmp/pmtiles/pmtiles
       - name: Verify the purely static app on desktop and mobile
         run: |
-          pip install -r requirements.txt playwright==1.62.0
+          pip install -r requirements.txt -r requirements-import.txt playwright==1.62.0
+          python scripts/overpass_fixture.py tests/fixtures/andorra.osm.pbf /tmp/live-fixture.json
+          WAYLOOM_LIVE_FIXTURE=/tmp/live-fixture.json node --test tests/live-city.test.js
           python -m playwright install --with-deps chromium
           uvicorn scripts.pages_test_server:app --host 127.0.0.1 --port 8081 --no-access-log >/tmp/wayloom-pages.log 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8081/wayloom/ >/dev/null && break; sleep 1; done
           python tests/pages_ui_smoke.py || { cat /tmp/wayloom-pages.log; exit 1; }
+          WAYLOOM_LIVE_FIXTURE=/tmp/live-fixture.json python tests/pages_live_smoke.py || { cat /tmp/wayloom-pages.log; exit 1; }
       - uses: actions/upload-artifact@v6
         if: always()
         with:

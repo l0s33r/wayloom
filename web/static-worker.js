@@ -1,3 +1,4 @@
+import {fetchLivePack} from './live-city.js';
 /** Browser-local routing, confined to the installed, openly licensed city graph. */
 const STAY={culture:40,sights:20,parks:25,views:20,coffee:25,food:45,shops:20,art:25};
 const DAYS=['Mo','Tu','We','Th','Fr','Sa','Su'];
@@ -193,6 +194,9 @@ export function createPlan(pack,graph,req){
 }
 let city=null,graph=null;
 if(typeof self!=='undefined'&&!self.document){self.onmessage=async({data})=>{const {id,action,params}=data;try{
+ if(action==='load-live'){
+  const parsed=await fetchLivePack(params);graph=new Graph(parsed);city={...parsed,nodes:undefined,edges:undefined,map:undefined};self.postMessage({id,result:{places:city.places.length,nodes:graph.n,id:city.id,live_map:parsed.map,built_at:parsed.built_at}});return
+ }
  if(action==='load-url'){
   const url=new URL(params.url,self.location.href);if(url.origin!==self.location.origin)throw Error('Invalid pack origin');
   const response=await fetch(url.href,{credentials:'same-origin'});if(!response.ok)throw Error('Pack unavailable');
